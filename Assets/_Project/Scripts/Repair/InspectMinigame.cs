@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using AlmostOriginal.Day;
 using AlmostOriginal.Economy;
 using AlmostOriginal.Interaction;
 using AlmostOriginal.Player;
@@ -165,6 +166,7 @@ namespace AlmostOriginal.Repair
 
         private void Finish(string message, AuthenticityVerdict verdict)
         {
+            DayStats.Record(DayStats.Kind.Yoklandi);
             // Gerçek sadece konsolda (test için).
             bool correct = (verdict == AuthenticityVerdict.Sahte) == _product.IsFake;
             Debug.Log($"[Yoklama] {_product.DisplayName}: karar {verdict}, gerçek {(_product.IsFake ? "sahte" : "orijinal")} → {(correct ? "doğru" : "YANLIŞ")}");

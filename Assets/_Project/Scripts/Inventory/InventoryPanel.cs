@@ -24,6 +24,7 @@ namespace AlmostOriginal.Inventory
         private readonly StringBuilder _sb = new StringBuilder(1024);
         private readonly List<ProductInstance> _stored = new List<ProductInstance>(32);
         private readonly List<ProductInstance> _loose = new List<ProductInstance>(32);
+        private readonly List<PartStock.Entry> _parts = new List<PartStock.Entry>(32);
         private ProductInstance _held;
         private FirstPersonController _player;
         private float _nextRefresh;
@@ -93,6 +94,7 @@ namespace AlmostOriginal.Inventory
                 _sb.Append("<b>ELİNDE</b>\n");
                 heldValue = AppendLine(_held);
             }
+            AppendParts();
             bodyText.text = _sb.ToString();
 
             if (summaryText != null)
@@ -100,6 +102,26 @@ namespace AlmostOriginal.Inventory
                 int count = _stored.Count + _loose.Count + (_held != null ? 1 : 0);
                 summaryText.text = count + " ürün  ·  Tahmini toplam değer: " +
                                    FormatMoney(storedValue + looseValue + heldValue) + "     [Tab] Kapat";
+            }
+        }
+
+        // Parça stoğu: "Kayısı Fon 18 Pro · Batarya ×2" (sahte parçalar mor).
+        private void AppendParts()
+        {
+            PartStock.CopyTo(_parts);
+            _sb.Append("\n<b>PARÇALAR</b>  (").Append(_parts.Count).Append(")\n");
+            if (_parts.Count == 0)
+            {
+                _sb.Append("   —\n");
+                return;
+            }
+            for (int i = 0; i < _parts.Count; i++)
+            {
+                PartStock.Entry e = _parts[i];
+                _sb.Append("   ").Append(e.Product != null ? e.Product.DisplayName : "?").Append("  ·  ");
+                if (e.Fake) _sb.Append("<color=#ce93d8>").Append(e.PartName).Append(" (sahte)</color>");
+                else _sb.Append(e.PartName);
+                _sb.Append("  ×").Append(e.Count).Append('\n');
             }
         }
 
@@ -135,6 +157,7 @@ namespace AlmostOriginal.Inventory
                 case ProductCondition.Saglam: return "#66bb6a";
                 case ProductCondition.Tamirli: return "#aed581";
                 case ProductCondition.Sahte: return "#ffd54f";
+                case ProductCondition.Hurda: return "#90a4ae";
                 default: return "#b0bec5";
             }
         }

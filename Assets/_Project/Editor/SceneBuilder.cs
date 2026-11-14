@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using AlmostOriginal.Day;
 using AlmostOriginal.Economy;
 using AlmostOriginal.Interaction;
 using AlmostOriginal.Inventory;
+using AlmostOriginal.Market;
 using AlmostOriginal.Player;
 using AlmostOriginal.Products;
 using AlmostOriginal.Repair;
@@ -84,6 +86,11 @@ namespace AlmostOriginal.EditorTools
             EnsureRepair(mats);
             EnsureFakeProduction();
             EnsureInspection();
+            EnsureDismantle();
+            EnsurePatch();
+            EnsureMarket(mats);
+            EnsureReputation();
+            EnsureDay(mats);
 
             RemoveTestItemsIfProductsExist();
             ImportModelsAsPrefabs(ItemModelsDir, ItemPrefabsDir, isItem: true);
@@ -497,6 +504,119 @@ namespace AlmostOriginal.EditorTools
             rt.offsetMax = Vector2.zero;
             go.AddComponent<InspectMinigame>();
             Report.AppendLine("+ Yoklama ekranı ([F] Yokla: orijinal mi sahte mi?)");
+        }
+
+        // Arayüze söküm ekranı: hurda/sahte ürünlere "[F] Sök" eylemini kendisi ekler.
+        private static void EnsureDismantle()
+        {
+            GameObject ui = GameObject.Find(UiName);
+            if (ui == null || ui.transform.Find("Sokum") != null) return;
+            var go = new GameObject("Sokum", typeof(RectTransform));
+            go.transform.SetParent(ui.transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            go.AddComponent<DismantleMinigame>();
+            Report.AppendLine("+ Söküm ekranı ([F] Sök: hurda ve sahte ürünler parçalarına ayrılır)");
+        }
+
+        // Bilgisayar masası (kuzeydoğu köşe) + ekran ([E] online ilanlar) ve arayüze ilan ekranı.
+        private static readonly Vector3 ComputerDeskPosition = new Vector3(3.6f, 0f, 4.25f);
+
+        private static void EnsureMarket(Dictionary<string, Material> m)
+        {
+            Transform env = EnsureGroup(EnvGroup);
+            Transform desk = env.Find("Bilgisayar_Masasi");
+            if (desk == null)
+            {
+                var deskGo = new GameObject("Bilgisayar_Masasi");
+                desk = deskGo.transform;
+                desk.SetParent(env, false);
+                desk.localPosition = ComputerDeskPosition;
+                Material screen = EnsureMaterial("MAT_Grey_Ekran", new Color(0.12f, 0.14f, 0.18f));
+                EnsureBox(desk, "Masa", new Vector3(0f, 0.375f, 0f), new Vector3(1.2f, 0.75f, 0.65f), m["Mobilya"]);
+                EnsureBox(desk, "Ekran", new Vector3(0f, 1.0f, 0.15f), new Vector3(0.6f, 0.38f, 0.04f), screen);
+                EnsureBox(desk, "Ekran_Ayak", new Vector3(0f, 0.8f, 0.18f), new Vector3(0.06f, 0.1f, 0.06f), screen);
+                EnsureBox(desk, "Klavye", new Vector3(0f, 0.765f, -0.1f), new Vector3(0.45f, 0.03f, 0.15f), screen);
+                Report.AppendLine("+ Bilgisayar masası (online ilanlar)");
+            }
+            Transform monitor = desk.Find("Ekran");
+            if (monitor != null && monitor.GetComponent<MarketComputer>() == null)
+            {
+                monitor.gameObject.AddComponent<MarketComputer>();
+                Report.AppendLine("+ Ekran: [E] Bilgisayar: online ilanlar");
+            }
+
+            GameObject ui = GameObject.Find(UiName);
+            if (ui == null || ui.transform.Find("Ilanlar") != null) return;
+            var go = new GameObject("Ilanlar", typeof(RectTransform));
+            go.transform.SetParent(ui.transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            go.AddComponent<Marketplace>();
+            Report.AppendLine("+ İlan ekranı (ilana koy, alıcı teklifi, pazarlık)");
+        }
+
+        // Arayüze yama tamiri ekranı: kumaş/deri ürünlerde [F] Tamir et buraya yönlenir.
+        private static void EnsurePatch()
+        {
+            GameObject ui = GameObject.Find(UiName);
+            if (ui == null || ui.transform.Find("Yama") != null) return;
+            var go = new GameObject("Yama", typeof(RectTransform));
+            go.transform.SetParent(ui.transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            go.AddComponent<PatchMinigame>();
+            Report.AppendLine("+ Yama tamiri ekranı (giyim: yırtığı bul, yamala)");
+        }
+
+        // Arayüze şüphe/ün göstergesi ve denetim olayı.
+        private static void EnsureReputation()
+        {
+            GameObject ui = GameObject.Find(UiName);
+            if (ui == null || ui.transform.Find("Sohret") != null) return;
+            var go = new GameObject("Sohret", typeof(RectTransform));
+            go.transform.SetParent(ui.transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            go.AddComponent<Reputation>();
+            Report.AppendLine("+ Şüphe ve ün göstergesi, denetim olayı");
+        }
+
+        // Gün döngüsü: sol üstte saat, kapının yanında kepenk düğmesi ([E] dükkânı kapat), gün sonu özeti.
+        private static void EnsureDay(Dictionary<string, Material> m)
+        {
+            Transform env = EnsureGroup(EnvGroup);
+            if (env.Find("Kepenk_Dugmesi") == null)
+            {
+                Material red = EnsureMaterial("MAT_Grey_Kepenk", new Color(0.7f, 0.2f, 0.18f));
+                float z = -RoomDepthM * 0.5f + WallThicknessM * 0.5f + 0.04f;
+                EnsureBox(env, "Kepenk_Dugmesi", new Vector3(DoorWidthM * 0.5f + 0.35f, 1.25f, z), new Vector3(0.18f, 0.26f, 0.06f), red);
+                env.Find("Kepenk_Dugmesi").gameObject.AddComponent<ShopShutter>();
+            }
+
+            GameObject ui = GameObject.Find(UiName);
+            if (ui == null || ui.transform.Find("Gun") != null) return;
+            var go = new GameObject("Gun", typeof(RectTransform));
+            go.transform.SetParent(ui.transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            go.AddComponent<DayCycle>();
+            Report.AppendLine("+ Gün döngüsü (saat, kepenk düğmesi, gün sonu özeti)");
         }
 
         // ---------------- Para ve satıcı ----------------

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using AlmostOriginal.Day;
 using AlmostOriginal.Economy;
 using AlmostOriginal.Interaction;
 using AlmostOriginal.Player;
@@ -209,6 +210,7 @@ namespace AlmostOriginal.Repair
             Transform spawn = _station.SpawnPoint;
             GameObject item = Instantiate(_product.Prefab, spawn.position + Vector3.up * 0.05f, spawn.rotation);
             var instance = item.GetComponent<ProductInstance>();
+            DayStats.Record(DayStats.Kind.CakmaUretildi);
             if (instance != null) instance.MakeKnockoff(_knockoffName, similarity, OriginalPartRatio());
             item.name = _knockoffName + " (çakma)";
             Debug.Log($"[Çakma] {_knockoffName} üretildi. Benzerlik %{Mathf.RoundToInt(similarity * 100f)}, maliyet {MoneyFormat.Format(total)}");

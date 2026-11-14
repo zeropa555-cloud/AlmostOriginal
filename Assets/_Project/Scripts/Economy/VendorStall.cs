@@ -27,6 +27,17 @@ namespace AlmostOriginal.Economy
             Restock();
         }
 
+        /// <summary>Yeni gün: tezgâhta satılmadan kalanlar kalkar, tamamen yeni mal gelir.</summary>
+        public void NewDay()
+        {
+            for (int i = 0; i < _onDisplay.Count; i++)
+            {
+                if (_onDisplay[i] != null && _onDisplay[i].Active) Destroy(_onDisplay[i].gameObject);
+            }
+            _onDisplay.Clear();
+            Restock();
+        }
+
         /// <summary>Satılmış ya da kaybolmuş ürünlerin yerine yenilerini koyar.</summary>
         public void Restock()
         {

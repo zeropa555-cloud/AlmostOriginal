@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using AlmostOriginal.Day;
 using AlmostOriginal.Economy;
 using AlmostOriginal.Interaction;
 using AlmostOriginal.Player;
@@ -46,11 +47,13 @@ namespace AlmostOriginal.Repair
             public bool Tested;
             public bool Removed;
             public bool Replaced;
+            public bool FakeReplacement;
             public int Cost;
         }
 
         private readonly List<PartState> _parts = new List<PartState>(8);
         private ProductInstance _product;
+        private PatchMinigame _patch;
         private bool _busy;
         private int _mistakes;
         private int _spent;
@@ -112,6 +115,14 @@ namespace AlmostOriginal.Repair
         public void Begin(ProductInstance product)
         {
             if (IsOpen || product == null || product.Data == null) return;
+            // Kumaş/deri ürünler sökülmez: yırtığı bulup yama atılır (ayrı mini oyun).
+            if (product.Data.IsTextile)
+            {
+                if (_patch == null) _patch = FindAnyObjectByType<PatchMinigame>();
+                if (_patch != null && !_patch.IsOpen) _patch.Begin(product);
+                else if (_patch == null) Debug.LogError("[RepairMinigame] PatchMinigame bulunamadı; sahneyi kurucuyla güncelle.", this);
+                return;
+            }
             _product = product;
             _mistakes = 0;
             _spent = 0;
@@ -261,6 +272,25 @@ namespace AlmostOriginal.Repair
             Redraw();
         }
 
+        // Stoktaki parçayla değiştir (bedava). Sahte parça takılırsa ürün "tamirli (sahte parça)" olur, daha ucuza gider.
+        private void OnUseStock(int i, bool fake)
+        {
+            if (_busy) return;
+            PartState p = _parts[i];
+            if (!PartStock.TryTake(_product.Data, p.Name, fake))
+            {
+                SetMessage("Stokta yok: " + p.Name);
+                Redraw();
+                return;
+            }
+            p.Faulty = false;
+            p.Replaced = true;
+            p.FakeReplacement = fake;
+            p.Tested = true;
+            SetMessage("Stoktan " + (fake ? "SAHTE " : "orijinal ") + p.Name + " takıldı. Şimdi ters sırayla geri tak.");
+            Redraw();
+        }
+
         private void OnInstall(int i)
         {
             if (_busy) return;
@@ -299,7 +329,11 @@ namespace AlmostOriginal.Repair
             StartCoroutine(Work(0.8f, "Çalıştırılıyor ...", () =>
             {
                 ProductInstance product = _product;
+                bool usedFake = false;
+                for (int k = 0; k < _parts.Count; k++) if (_parts[k].FakeReplacement) usedFake = true;
                 product.SetCondition(ProductCondition.Tamirli);
+                if (usedFake) product.MarkFakeParts();
+                DayStats.Record(DayStats.Kind.TamirEdildi);
                 string summary = product.Data.DisplayName + " tamir edildi!  Harcanan: " + MoneyFormat.Format(_spent) +
                                  "   Hata: " + _mistakes;
                 End();
@@ -417,7 +451,14 @@ namespace AlmostOriginal.Repair
                 bool interactable = !_busy;
                 if (!p.Tested) AddRowButton(row.transform, "Test", new Color(0.25f, 0.4f, 0.6f), () => OnTest(index), interactable);
                 if (!p.Removed) AddRowButton(row.transform, "Sök", new Color(0.45f, 0.35f, 0.2f), () => OnRemove(index), interactable && i == outer);
-                if (p.Removed && p.Faulty) AddRowButton(row.transform, "Değiştir " + MoneyFormat.Format(p.Cost), new Color(0.6f, 0.35f, 0.15f), () => OnReplace(index), interactable);
+                if (p.Removed && p.Faulty)
+                {
+                    int original = PartStock.Count(_product.Data, p.Name, false);
+                    int fakeCount = PartStock.Count(_product.Data, p.Name, true);
+                    if (original > 0) AddRowButton(row.transform, "Stoktan (" + original + ")", new Color(0.2f, 0.45f, 0.55f), () => OnUseStock(index, false), interactable);
+                    if (fakeCount > 0) AddRowButton(row.transform, "Sahte parça (" + fakeCount + ")", new Color(0.55f, 0.3f, 0.45f), () => OnUseStock(index, true), interactable);
+                    AddRowButton(row.transform, "Satın al " + MoneyFormat.Format(p.Cost), new Color(0.6f, 0.35f, 0.15f), () => OnReplace(index), interactable);
+                }
                 if (p.Removed && !p.Faulty) AddRowButton(row.transform, "Tak", new Color(0.2f, 0.5f, 0.35f), () => OnInstall(index), interactable);
             }
         }
@@ -425,7 +466,7 @@ namespace AlmostOriginal.Repair
         private static string StatusText(PartState p)
         {
             string place = p.Removed ? "<color=#90a4ae>sökülü</color>" : "takılı";
-            string test = p.Replaced ? "  <color=#81c784>YENİ</color>"
+            string test = p.Replaced ? (p.FakeReplacement ? "  <color=#ce93d8>SAHTE PARÇA</color>" : "  <color=#81c784>YENİ</color>")
                 : !p.Tested ? "  <color=#90a4ae>?</color>"
                 : p.Faulty ? "  <color=#ff6e40>ARIZALI</color>" : "  <color=#81c784>sağlam</color>";
             return place + test;

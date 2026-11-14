@@ -29,6 +29,7 @@ namespace AlmostOriginal.Products
         Sahte = 2,
         Parcalanmis = 3,
         Saglam = 4,
+        Hurda = 5, // Tamir edilemez; sadece sökülüp parçası kullanılır.
     }
 
     /// <summary>Fiyat aralığı (₺). Gerçek fiyat pazarlıkta bu aralıktan seçilir.</summary>
@@ -95,6 +96,13 @@ namespace AlmostOriginal.Products
         public string Id => id;
         public string DisplayName => displayName;
         public string ProductType => productType;
+
+        /// <summary>
+        /// Kumaş/deri ürün mü? Bunlar sökülerek değil yama ile tamir edilir (yırtığı bul, yamala).
+        /// Giyim kategorisinde saat gibi mekanik ürünler hariç (onlar elektronik gibi sökülür).
+        /// </summary>
+        public bool IsTextile => category == ProductCategory.Giyim &&
+                                 productType.IndexOf("saat", StringComparison.OrdinalIgnoreCase) < 0;
         public ProductCategory Category => category;
         public string BrokenDescription => brokenDescription;
         public ProductPart[] Parts => parts;

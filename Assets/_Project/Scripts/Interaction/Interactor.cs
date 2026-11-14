@@ -26,6 +26,9 @@ namespace AlmostOriginal.Interaction
         private ISecondaryInteractable[] _cachedSecondariesForLast = NoSecondaries;
         private IInteractable _target;
         private ISecondaryInteractable[] _secondaries = NoSecondaries;
+        private ITertiaryInteractable _cachedTertiaryForLast;
+        private ITertiaryInteractable _tertiary;
+        private string _lastTertiary;
         private string _lastPrimary;
         private string _lastSecondary;
         private string _combinedPrompt;
@@ -58,6 +61,7 @@ namespace AlmostOriginal.Interaction
             bool locked = Cursor.lockState == CursorLockMode.Locked;
             bool pressed = keyboard != null && keyboard.eKey.wasPressedThisFrame && locked;
             bool secondaryPressed = keyboard != null && keyboard.fKey.wasPressedThisFrame && locked;
+            bool tertiaryPressed = keyboard != null && keyboard.gKey.wasPressedThisFrame && locked;
 
             if (Held != null)
             {
@@ -72,9 +76,12 @@ namespace AlmostOriginal.Interaction
             FindTarget();
             bool available = _target != null && _target.CanInteract(this);
             ISecondaryInteractable secondary = FirstAvailableSecondary();
-            ShowPrompt(Compose(available ? _target.Prompt : null, secondary != null ? secondary.SecondaryPrompt : null));
+            bool tertiaryAvailable = _tertiary != null && _tertiary.CanTertiary(this);
+            ShowPrompt(Compose(available ? _target.Prompt : null, secondary != null ? secondary.SecondaryPrompt : null,
+                tertiaryAvailable ? _tertiary.TertiaryPrompt : null));
             if (available && pressed) _target.Interact(this);
             else if (secondary != null && secondaryPressed) secondary.Secondary(this);
+            else if (tertiaryAvailable && tertiaryPressed) _tertiary.Tertiary(this);
         }
 
         // Bir nesnede birden fazla F eylemi olabilir (ör. Yokla, Tamir et); o an yapılabilen ilki seçilir. O(k), k ≤ 3.
@@ -87,19 +94,23 @@ namespace AlmostOriginal.Interaction
             return null;
         }
 
-        // İki yazıyı yan yana koyar; birleşik yazı sadece parçalardan biri değişince yeniden oluşur.
-        private string Compose(string primary, string secondary)
+        // Yazıları yan yana koyar; birleşik yazı sadece parçalardan biri değişince yeniden oluşur (karede tahsis yok).
+        private string Compose(string primary, string secondary, string tertiary)
         {
-            if (secondary == null) return primary;
-            if (primary == null) return secondary;
-            if (!ReferenceEquals(primary, _lastPrimary) || !ReferenceEquals(secondary, _lastSecondary))
+            int parts = (primary != null ? 1 : 0) + (secondary != null ? 1 : 0) + (tertiary != null ? 1 : 0);
+            if (parts == 0) return null;
+            if (parts == 1) return primary ?? secondary ?? tertiary;
+            if (!ReferenceEquals(primary, _lastPrimary) || !ReferenceEquals(secondary, _lastSecondary) || !ReferenceEquals(tertiary, _lastTertiary))
             {
                 _lastPrimary = primary;
                 _lastSecondary = secondary;
-                _combinedPrompt = primary + "      " + secondary;
+                _lastTertiary = tertiary;
+                _combinedPrompt = Join(Join(primary, secondary), tertiary);
             }
             return _combinedPrompt;
         }
+
+        private static string Join(string a, string b) => a == null ? b : b == null ? a : a + "      " + b;
 
         /// <summary>Mini oyun gibi tam ekran işlerde yazıyı gizler.</summary>
         public void ClearPrompt() => ShowPrompt(null);
@@ -128,10 +139,12 @@ namespace AlmostOriginal.Interaction
                 _lastCollider = null;
                 _target = null;
                 _secondaries = NoSecondaries;
+                _tertiary = null;
                 return;
             }
             _target = ResolveTarget(hitCollider);
             _secondaries = _cachedSecondariesForLast;
+            _tertiary = _cachedTertiaryForLast;
         }
 
         // Aynı collider için GetComponentInParent tekrarlanmaz (karede tahsis yok).
@@ -141,6 +154,7 @@ namespace AlmostOriginal.Interaction
             _lastCollider = collider;
             _cachedForLast = collider.GetComponentInParent<IInteractable>();
             _cachedSecondariesForLast = collider.GetComponentsInParent<ISecondaryInteractable>(); // Sadece hedef değişince.
+            _cachedTertiaryForLast = collider.GetComponentInParent<ITertiaryInteractable>();
             return _cachedForLast;
         }
 
@@ -164,8 +178,10 @@ namespace AlmostOriginal.Interaction
             _lastCollider = null; // Bırakınca hedef yeniden aransın.
             _cachedForLast = null;
             _cachedSecondariesForLast = NoSecondaries;
+            _cachedTertiaryForLast = null;
             _target = null;
             _secondaries = NoSecondaries;
+            _tertiary = null;
         }
     }
 }

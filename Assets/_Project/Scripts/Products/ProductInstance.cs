@@ -37,6 +37,8 @@ namespace AlmostOriginal.Products
         [Range(0f, 1f)] [SerializeField] private float chanceWorking = 0.25f;
         [Tooltip("Önceki sahibi farkında olmadan sahte satmış olabilir (sadece sahtesi yapılabilen ürünlerde).")]
         [Range(0f, 1f)] [SerializeField] private float chanceFake = 0.1f;
+        [Tooltip("Hiç tamir edilemeyen hurda çıkma olasılığı (sadece sökülüp parçası kullanılır).")]
+        [Range(0f, 1f)] [SerializeField] private float chanceJunk = 0.1f;
         [SerializeField] private Vector2 damageRange = new Vector2(0.2f, 0.9f);
 
         [Header("Yoklama")]
@@ -47,6 +49,7 @@ namespace AlmostOriginal.Products
         private readonly TellResult[] _tells = new TellResult[TellCount];
         private AuthenticityVerdict _verdict;
         private bool _certain; // Kendi atölyemizde yoklandıysa sonuç kesindir.
+        private bool _hasFakeParts; // Tamirde sahte parça takıldı: daha ucuza gider.
         private Pickup _pickup;
 
         public ProductData Data => data;
@@ -57,14 +60,24 @@ namespace AlmostOriginal.Products
         public string DisplayName => !string.IsNullOrEmpty(customName) ? customName : (data != null ? data.DisplayName : name);
         public bool IsFake => condition == ProductCondition.Sahte;
         public bool IsHeld => _pickup != null && _pickup.IsHeld;
+        public bool HasFakeParts => _hasFakeParts;
+        /// <summary>Çakmada orijinal parça oranı (0-1). Başka ürünlerde anlamsız.</summary>
+        public float OriginalPartRatio => originalPartRatio;
+
+        /// <summary>Tamirde sahte parça kullanıldı.</summary>
+        public void MarkFakeParts()
+        {
+            _hasFakeParts = true;
+            RefreshLabel();
+        }
         public AuthenticityVerdict Verdict => _verdict;
         public bool IsCertain => _certain || madeByPlayer;
 
         /// <summary>Kendi atölyemizde yeniden (kesin) yoklanabilir mi? Satıcıda belirsiz kalan ürün evde kesinleşir.</summary>
-        public bool CanInspectAtHome => !madeByPlayer && !_certain && data != null && data.CanBeFaked;
+        public bool CanInspectAtHome => condition != ProductCondition.Hurda && !madeByPlayer && !_certain && data != null && data.CanBeFaked;
 
         /// <summary>Sahte olup olmadığı bilinmiyorsa yoklanabilir. Kendi çakmamızı ve sahtesi yapılamayan ürünleri zaten biliriz.</summary>
-        public bool NeedsInspection => !madeByPlayer && _verdict == AuthenticityVerdict.Bilinmiyor && data != null && data.CanBeFaked;
+        public bool NeedsInspection => condition != ProductCondition.Hurda && !madeByPlayer && _verdict == AuthenticityVerdict.Bilinmiyor && data != null && data.CanBeFaked;
 
         /// <summary>Oyuncunun gördüğü hâl: yoklanmamış (ya da "orijinal" denmiş) sahte ürün sağlam görünür.</summary>
         public ProductCondition ShownCondition
@@ -142,6 +155,11 @@ namespace AlmostOriginal.Products
             {
                 condition = ProductCondition.Saglam;
             }
+            else if (roll < chanceFake + chanceWorking + chanceJunk && data.Parts.Length > 0)
+            {
+                condition = ProductCondition.Hurda;
+                damage = 1f;
+            }
             else
             {
                 condition = ProductCondition.Bozuk;
@@ -202,7 +220,10 @@ namespace AlmostOriginal.Products
                 case ProductCondition.Saglam:
                     return data.SellOriginal.Middle;
                 case ProductCondition.Tamirli:
-                    return data.SellOriginal.min; // Tamir görmüş ürün sağlamdan biraz ucuza gider.
+                    // Tamir görmüş ürün sağlamdan biraz ucuza gider; sahte parçalıysa daha da ucuza.
+                    return _hasFakeParts ? Mathf.RoundToInt(data.SellOriginal.min * 0.75f) : data.SellOriginal.min;
+                case ProductCondition.Hurda:
+                    return Mathf.RoundToInt(data.BuyBroken.min * 0.5f); // Sadece parça değeri.
                 case ProductCondition.Sahte:
                     // Benzerlik arttıkça değer, sahte satış aralığının üstüne çıkar.
                     return data.CanBeFaked ? Mathf.RoundToInt(Mathf.Lerp(data.SellFake.min, data.SellFake.max, fakeQuality)) : 0;
@@ -229,7 +250,8 @@ namespace AlmostOriginal.Products
             {
                 case ProductCondition.Bozuk: shown = "bozuk %" + Mathf.RoundToInt(damage * 100f); break;
                 case ProductCondition.Saglam: shown = "sağlam"; break;
-                case ProductCondition.Tamirli: shown = "tamirli"; break;
+                case ProductCondition.Tamirli: shown = _hasFakeParts ? "tamirli (sahte parça)" : "tamirli"; break;
+                case ProductCondition.Hurda: shown = "hurda"; break;
                 default: shown = "parçalanmış"; break;
             }
             if (_certain && _verdict == AuthenticityVerdict.Orijinal) return shown + " · orijinal";
