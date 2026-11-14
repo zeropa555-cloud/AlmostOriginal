@@ -11,7 +11,16 @@ namespace AlmostOriginal.Interaction
         [SerializeField] private Color idleCrosshair = new Color(1f, 1f, 1f, 0.6f);
         [SerializeField] private Color activeCrosshair = new Color(1f, 0.62f, 0.2f, 1f);
 
-        private void Awake() => Hide();
+        private void Awake()
+        {
+            // Uzun yazılar (ör. satın alma + yoklama yüzdeleri) kesilmesin: yazı kutunun dışına taşabilir, ortalı kalır.
+            if (label != null)
+            {
+                label.horizontalOverflow = HorizontalWrapMode.Overflow;
+                label.verticalOverflow = VerticalWrapMode.Overflow;
+            }
+            Hide();
+        }
 
         public void Show(string text)
         {

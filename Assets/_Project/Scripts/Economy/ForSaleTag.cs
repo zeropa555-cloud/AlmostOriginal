@@ -30,16 +30,27 @@ namespace AlmostOriginal.Economy
             price = Mathf.Max(0, newPrice);
             _wallet = wallet;
             _active = true;
+            RefreshPrompt();
+            GetComponent<Pickup>().SetPurchaseGate(this);
+        }
 
+        /// <summary>Yoklamadan sonra fiyat değişir (doğru "sahte" → ucuzlar, yanlış "sahte" → satıcı alınır, pahalanır).</summary>
+        public void SetPrice(int newPrice)
+        {
+            price = Mathf.Max(0, newPrice);
+            RefreshPrompt();
+        }
+
+        /// <summary>Ürünün yazısı değişince (ör. yoklandı) satın alma yazısını yeniden kurar.</summary>
+        public void RefreshPrompt()
+        {
             var product = GetComponent<ProductInstance>();
             string name = product != null && product.Data != null
-                ? product.Data.DisplayName + " (" + product.ConditionLabel() + ")"
+                ? product.DisplayName + " (" + product.ConditionLabel() + ")"
                 : gameObject.name;
             string priceText = MoneyFormat.Format(price);
             _buyPrompt = "[E]  Satın al: " + name + "   —   " + priceText;
             _poorPrompt = "Paran yetmiyor: " + name + "   —   " + priceText;
-
-            GetComponent<Pickup>().SetPurchaseGate(this);
         }
 
         public bool TryPurchase(Interactor buyer)

@@ -22,9 +22,10 @@ namespace AlmostOriginal.Interaction
 
         private Collider _lastCollider;
         private IInteractable _cachedForLast;
-        private ISecondaryInteractable _cachedSecondaryForLast;
+        private static readonly ISecondaryInteractable[] NoSecondaries = new ISecondaryInteractable[0];
+        private ISecondaryInteractable[] _cachedSecondariesForLast = NoSecondaries;
         private IInteractable _target;
-        private ISecondaryInteractable _secondary;
+        private ISecondaryInteractable[] _secondaries = NoSecondaries;
         private string _lastPrimary;
         private string _lastSecondary;
         private string _combinedPrompt;
@@ -70,10 +71,20 @@ namespace AlmostOriginal.Interaction
 
             FindTarget();
             bool available = _target != null && _target.CanInteract(this);
-            bool secondaryAvailable = _secondary != null && _secondary.CanSecondary(this);
-            ShowPrompt(Compose(available ? _target.Prompt : null, secondaryAvailable ? _secondary.SecondaryPrompt : null));
+            ISecondaryInteractable secondary = FirstAvailableSecondary();
+            ShowPrompt(Compose(available ? _target.Prompt : null, secondary != null ? secondary.SecondaryPrompt : null));
             if (available && pressed) _target.Interact(this);
-            else if (secondaryAvailable && secondaryPressed) _secondary.Secondary(this);
+            else if (secondary != null && secondaryPressed) secondary.Secondary(this);
+        }
+
+        // Bir nesnede birden fazla F eylemi olabilir (ör. Yokla, Tamir et); o an yapılabilen ilki seçilir. O(k), k ≤ 3.
+        private ISecondaryInteractable FirstAvailableSecondary()
+        {
+            for (int i = 0; i < _secondaries.Length; i++)
+            {
+                if (_secondaries[i] != null && _secondaries[i].CanSecondary(this)) return _secondaries[i];
+            }
+            return null;
         }
 
         // İki yazıyı yan yana koyar; birleşik yazı sadece parçalardan biri değişince yeniden oluşur.
@@ -116,11 +127,11 @@ namespace AlmostOriginal.Interaction
             {
                 _lastCollider = null;
                 _target = null;
-                _secondary = null;
+                _secondaries = NoSecondaries;
                 return;
             }
             _target = ResolveTarget(hitCollider);
-            _secondary = _cachedSecondaryForLast;
+            _secondaries = _cachedSecondariesForLast;
         }
 
         // Aynı collider için GetComponentInParent tekrarlanmaz (karede tahsis yok).
@@ -129,7 +140,7 @@ namespace AlmostOriginal.Interaction
             if (collider == _lastCollider) return _cachedForLast;
             _lastCollider = collider;
             _cachedForLast = collider.GetComponentInParent<IInteractable>();
-            _cachedSecondaryForLast = collider.GetComponentInParent<ISecondaryInteractable>();
+            _cachedSecondariesForLast = collider.GetComponentsInParent<ISecondaryInteractable>(); // Sadece hedef değişince.
             return _cachedForLast;
         }
 
@@ -152,9 +163,9 @@ namespace AlmostOriginal.Interaction
             }
             _lastCollider = null; // Bırakınca hedef yeniden aransın.
             _cachedForLast = null;
-            _cachedSecondaryForLast = null;
+            _cachedSecondariesForLast = NoSecondaries;
             _target = null;
-            _secondary = null;
+            _secondaries = NoSecondaries;
         }
     }
 }

@@ -120,8 +120,8 @@ namespace AlmostOriginal.Inventory
         private int AppendLine(ProductInstance p)
         {
             int value = p.EstimatedValue();
-            _sb.Append("   ").Append(p.Data.DisplayName)
-                .Append("  ·  <color=").Append(ConditionColor(p.Condition)).Append('>')
+            _sb.Append("   ").Append(p.DisplayName)
+                .Append("  ·  <color=").Append(ConditionColor(p.ShownCondition)).Append('>')
                 .Append(p.ConditionLabel()).Append("</color>")
                 .Append("  ·  ~").Append(FormatMoney(value)).Append('\n');
             return value;

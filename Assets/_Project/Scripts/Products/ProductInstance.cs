@@ -3,6 +3,12 @@ using UnityEngine;
 
 namespace AlmostOriginal.Products
 {
+    /// <summary>Oyuncunun yoklama sonucu kararı (gerçek hâl değil, oyuncunun inandığı).</summary>
+    public enum AuthenticityVerdict { Bilinmiyor = 0, Orijinal = 1, Sahte = 2 }
+
+    /// <summary>Yoklamada bir detayın sonucu. "Sahte" kesindir; "Belirsiz" iki ürün türünde de çıkabilir.</summary>
+    public enum TellResult { Orijinal = 0, Sahte = 1, Belirsiz = 2 }
+
     /// <summary>
     /// Sahnedeki tek bir ürün eşyası: hangi ürün olduğu (ProductData), şu anki hâli ve hasarı.
     /// Oyun başlarken hâli mantıklı bir rastgelelikle seçilir (çoğu bozuk, bazısı sağlam, nadiren sahte).
@@ -15,6 +21,15 @@ namespace AlmostOriginal.Products
         [SerializeField] private ProductCondition condition = ProductCondition.Bozuk;
         [Tooltip("0 = hiç hasar yok, 1 = tamamen hurda. Sadece bozuk ürünlerde anlamlı.")]
         [Range(0f, 1f)] [SerializeField] private float damage = 0.5f;
+        [Tooltip("Sahte ürünün orijinale benzerliği (0-1). Satış değerini ve ileride şüpheyi belirler.")]
+        [Range(0f, 1f)] [SerializeField] private float fakeQuality = 0.5f;
+
+        [Tooltip("Bizim ürettiğimiz çakma ürünün adı (ör. 'Kaysı Fon 18 Pro'). Boşsa ürünün kendi adı.")]
+        [SerializeField] private string customName = "";
+        [Tooltip("Bu ürünü biz mi ürettik (çakma)? Değilse sahte başkasınındır.")]
+        [SerializeField] private bool madeByPlayer;
+        [Tooltip("Çakmada orijinal parça oranı (0-1): iyi malzemeyle yapılan detaylar orijinal parça sayılır.")]
+        [Range(0f, 1f)] [SerializeField] private float originalPartRatio;
 
         [Header("Başlangıçta rastgele hâl")]
         [Tooltip("Açıksa oyun başlarken hâl ve hasar rastgele seçilir; kapalıysa yukarıdaki değerler kullanılır.")]
@@ -24,13 +39,78 @@ namespace AlmostOriginal.Products
         [Range(0f, 1f)] [SerializeField] private float chanceFake = 0.1f;
         [SerializeField] private Vector2 damageRange = new Vector2(0.2f, 0.9f);
 
+        [Header("Yoklama")]
+        [Tooltip("Bir detayın 'belirsiz' çıkma olasılığı (orijinalde de sahtede de).")]
+        [Range(0f, 1f)] [SerializeField] private float unclearChance = 0.3f;
+
+        private const int TellCount = 3;
+        private readonly TellResult[] _tells = new TellResult[TellCount];
+        private AuthenticityVerdict _verdict;
+        private bool _certain; // Kendi atölyemizde yoklandıysa sonuç kesindir.
         private Pickup _pickup;
 
         public ProductData Data => data;
         public ProductCondition Condition => condition;
         public float Damage => damage;
+        public float FakeQuality => fakeQuality;
+        public bool MadeByPlayer => madeByPlayer;
+        public string DisplayName => !string.IsNullOrEmpty(customName) ? customName : (data != null ? data.DisplayName : name);
         public bool IsFake => condition == ProductCondition.Sahte;
         public bool IsHeld => _pickup != null && _pickup.IsHeld;
+        public AuthenticityVerdict Verdict => _verdict;
+        public bool IsCertain => _certain || madeByPlayer;
+
+        /// <summary>Kendi atölyemizde yeniden (kesin) yoklanabilir mi? Satıcıda belirsiz kalan ürün evde kesinleşir.</summary>
+        public bool CanInspectAtHome => !madeByPlayer && !_certain && data != null && data.CanBeFaked;
+
+        /// <summary>Sahte olup olmadığı bilinmiyorsa yoklanabilir. Kendi çakmamızı ve sahtesi yapılamayan ürünleri zaten biliriz.</summary>
+        public bool NeedsInspection => !madeByPlayer && _verdict == AuthenticityVerdict.Bilinmiyor && data != null && data.CanBeFaked;
+
+        /// <summary>Oyuncunun gördüğü hâl: yoklanmamış (ya da "orijinal" denmiş) sahte ürün sağlam görünür.</summary>
+        public ProductCondition ShownCondition
+        {
+            get
+            {
+                if (condition != ProductCondition.Sahte) return _verdict == AuthenticityVerdict.Sahte ? ProductCondition.Sahte : condition;
+                return madeByPlayer || _verdict == AuthenticityVerdict.Sahte ? ProductCondition.Sahte : ProductCondition.Saglam;
+            }
+        }
+
+        /// <summary>Yoklamada i. detayın sonucu. Ürün başına bir kez belirlenir, tekrar bakınca değişmez.</summary>
+        public TellResult TellAt(int index) => index >= 0 && index < TellCount ? _tells[index] : TellResult.Belirsiz;
+
+        /// <summary>Bir detay bile kesin sahte çıktıysa ürün kesin sahtedir.</summary>
+        public bool HasFakeTell
+        {
+            get
+            {
+                for (int i = 0; i < TellCount; i++) if (_tells[i] == TellResult.Sahte) return true;
+                return false;
+            }
+        }
+
+        /// <summary>Yoklamaya göre orijinal olma tahmini (%): orijinal detay 1, belirsiz 0.5 sayılır. 3 orijinal = %100, 3 belirsiz = %50.</summary>
+        public int OriginalChancePct
+        {
+            get
+            {
+                if (HasFakeTell) return 0;
+                float score = 0f;
+                for (int i = 0; i < TellCount; i++) score += _tells[i] == TellResult.Orijinal ? 1f : 0.5f;
+                return Mathf.RoundToInt(score / TellCount * 100f);
+            }
+        }
+
+        /// <summary>Oyuncu yoklamadan sonra karar verir. Gerçeği değiştirmez; sadece yazıyı ve tahmini değeri.</summary>
+        public void SetVerdict(AuthenticityVerdict verdict) => SetVerdict(verdict, false);
+
+        /// <summary>certain = kendi atölyemizde kesin sonuç (gerçeğin kendisi).</summary>
+        public void SetVerdict(AuthenticityVerdict verdict, bool certain)
+        {
+            _certain = certain;
+            _verdict = verdict;
+            RefreshLabel();
+        }
 
         private void Awake()
         {
@@ -41,6 +121,7 @@ namespace AlmostOriginal.Products
                 return;
             }
             if (randomizeOnStart) RollStartingCondition();
+            RollTells();
             RefreshLabel();
         }
 
@@ -55,6 +136,7 @@ namespace AlmostOriginal.Products
             if (data.CanBeFaked && roll < chanceFake)
             {
                 condition = ProductCondition.Sahte;
+                fakeQuality = Random.Range(0.3f, 0.8f); // Önceki sahibinin yaptığı sahte.
             }
             else if (roll < chanceFake + chanceWorking)
             {
@@ -65,6 +147,39 @@ namespace AlmostOriginal.Products
                 condition = ProductCondition.Bozuk;
                 damage = Random.Range(damageRange.x, damageRange.y);
             }
+        }
+
+        // Sahtede: kötü yapılmışsa detay kesin "sahte" çıkar (benzerlik %30 → ~%49, %80 → ~%14), bazen "belirsiz", kalanı orijinal gibi.
+        // Orijinalde: hiç "sahte" çıkmaz; bazen "belirsiz". Yani iyi bir sahte 3 orijinal detayla da kandırabilir.
+        private void RollTells()
+        {
+            bool fake = condition == ProductCondition.Sahte;
+            float fakeChance = fake ? (1f - fakeQuality) * 0.7f : 0f;
+            for (int i = 0; i < TellCount; i++)
+            {
+                float roll = Random.value;
+                if (roll < fakeChance) _tells[i] = TellResult.Sahte;
+                else if (roll < fakeChance + unclearChance) _tells[i] = TellResult.Belirsiz;
+                else _tells[i] = TellResult.Orijinal;
+            }
+        }
+
+        /// <summary>Çakma üretimi bitince çağrılır: farklı isimli, orijinale benzeyen kendi ürünümüz.</summary>
+        public void MakeKnockoff(string knockoffName, float similarity, float originalParts)
+        {
+            customName = knockoffName;
+            madeByPlayer = true;
+            originalPartRatio = Mathf.Clamp01(originalParts);
+            MakeFake(similarity);
+        }
+
+        /// <summary>Sahte yapma mini oyunu bitince çağrılır.</summary>
+        public void MakeFake(float quality)
+        {
+            fakeQuality = Mathf.Clamp01(quality);
+            damage = 0f;
+            condition = ProductCondition.Sahte;
+            RefreshLabel();
         }
 
         public void SetCondition(ProductCondition newCondition)
@@ -79,7 +194,7 @@ namespace AlmostOriginal.Products
         public int EstimatedValue()
         {
             if (data == null) return 0;
-            switch (condition)
+            switch (ShownCondition)
             {
                 case ProductCondition.Bozuk:
                     // Hasar arttıkça değer, bozuk alış aralığının altına doğru iner.
@@ -89,7 +204,8 @@ namespace AlmostOriginal.Products
                 case ProductCondition.Tamirli:
                     return data.SellOriginal.min; // Tamir görmüş ürün sağlamdan biraz ucuza gider.
                 case ProductCondition.Sahte:
-                    return data.CanBeFaked ? data.SellFake.Middle : 0;
+                    // Benzerlik arttıkça değer, sahte satış aralığının üstüne çıkar.
+                    return data.CanBeFaked ? Mathf.RoundToInt(Mathf.Lerp(data.SellFake.min, data.SellFake.max, fakeQuality)) : 0;
                 default:
                     return 0;
             }
@@ -98,20 +214,39 @@ namespace AlmostOriginal.Products
         /// <summary>Kısa hâl yazısı (ör. "bozuk %45").</summary>
         public string ConditionLabel()
         {
-            switch (condition)
+            // Sahtelik ve orijinallik yüzdesi yan yana, toplamı 100 (ör. "sahte %45 · %55 orijinal").
+            // Çakma orijinalin kopyası değil, kendi ürünümüz: içindeki parçaların ne kadarı orijinal, ne kadarı sahte.
+            if (madeByPlayer)
             {
-                case ProductCondition.Bozuk: return "bozuk %" + Mathf.RoundToInt(damage * 100f);
-                case ProductCondition.Saglam: return "sağlam";
-                case ProductCondition.Tamirli: return "tamirli";
-                case ProductCondition.Sahte: return "sahte";
-                default: return "parçalanmış";
+                int originalPct = Mathf.RoundToInt(originalPartRatio * 100f);
+                return "çakma · parça %" + originalPct + " orijinal, %" + (100 - originalPct) + " sahte";
             }
+            if (_certain && _verdict == AuthenticityVerdict.Sahte) return "sahte " + SplitPct(QualityPct);
+            if (_verdict == AuthenticityVerdict.Sahte)
+                return HasFakeTell ? "sahte " + SplitPct(QualityPct) : "sahte? " + SplitPct(OriginalChancePct);
+            string shown;
+            switch (ShownCondition)
+            {
+                case ProductCondition.Bozuk: shown = "bozuk %" + Mathf.RoundToInt(damage * 100f); break;
+                case ProductCondition.Saglam: shown = "sağlam"; break;
+                case ProductCondition.Tamirli: shown = "tamirli"; break;
+                default: shown = "parçalanmış"; break;
+            }
+            if (_certain && _verdict == AuthenticityVerdict.Orijinal) return shown + " · orijinal";
+            if (_verdict == AuthenticityVerdict.Orijinal)
+                return shown + " · %" + (100 - OriginalChancePct) + " sahte · %" + OriginalChancePct + " orijinal";
+            return NeedsInspection ? shown + " · ?" : shown;
         }
+
+        private int QualityPct => Mathf.RoundToInt(fakeQuality * 100f);
+
+        // originalPct = orijinale benzerlik / orijinal olma tahmini; kalan sahtelik.
+        private static string SplitPct(int originalPct) => "%" + (100 - originalPct) + " · %" + originalPct + " orijinal";
 
         private void RefreshLabel()
         {
             if (_pickup == null || data == null) return;
-            _pickup.SetDisplayName(data.DisplayName + " (" + ConditionLabel() + ")");
+            _pickup.SetDisplayName(DisplayName + " (" + ConditionLabel() + ")");
         }
     }
 }

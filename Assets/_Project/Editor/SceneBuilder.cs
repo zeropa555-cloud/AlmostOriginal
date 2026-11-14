@@ -82,6 +82,8 @@ namespace AlmostOriginal.EditorTools
             EnsureMoneyHud();
             EnsureVendor(mats);
             EnsureRepair(mats);
+            EnsureFakeProduction();
+            EnsureInspection();
 
             RemoveTestItemsIfProductsExist();
             ImportModelsAsPrefabs(ItemModelsDir, ItemPrefabsDir, isItem: true);
@@ -430,6 +432,71 @@ namespace AlmostOriginal.EditorTools
             rt.offsetMax = Vector2.zero;
             go.AddComponent<RepairMinigame>();
             Report.AppendLine("+ Tamir mini oyunu ([F] Tamir et)");
+        }
+
+        // Tamir tezgâhının alet panosuna çakma üretim noktası ([E] Çakma üret) ve arayüze çakma üretim ekranı.
+        private static void EnsureFakeProduction()
+        {
+            Transform env = EnsureGroup(EnvGroup);
+            Transform bench = env.Find("Tamir_Tezgahi");
+            if (bench == null) return;
+
+            Transform spawn = bench.Find("UretimNoktasi");
+            if (spawn == null)
+            {
+                spawn = new GameObject("UretimNoktasi").transform;
+                spawn.SetParent(bench, false);
+                spawn.localPosition = new Vector3(0.1f, RepairBenchSizeM.y + 0.01f, -0.1f);
+                Report.AppendLine("+ Çakma üretim noktası (tamir tezgâhının üstü)");
+            }
+
+            Transform board = bench.Find("Alet_Panosu");
+            if (board != null && board.GetComponent<FakeProductionStation>() == null)
+            {
+                var station = board.gameObject.AddComponent<FakeProductionStation>();
+                SetRef(station, "spawnPoint", spawn);
+                Report.AppendLine("+ Alet panosu: [E] Çakma üret");
+            }
+
+            GameObject ui = GameObject.Find(UiName);
+            if (ui == null || ui.transform.Find("Cakma") != null) return;
+            var go = new GameObject("Cakma", typeof(RectTransform));
+            go.transform.SetParent(ui.transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            var minigame = go.AddComponent<FakeMinigame>();
+
+            var catalog = new List<ProductData>();
+            foreach (string guid in AssetDatabase.FindAssets("t:ProductData", new[] { Root + "/Data/Products" }))
+            {
+                var data = AssetDatabase.LoadAssetAtPath<ProductData>(AssetDatabase.GUIDToAssetPath(guid));
+                if (data != null && data.CanBeFaked && data.Prefab != null) catalog.Add(data);
+            }
+            var so = new SerializedObject(minigame);
+            SerializedProperty prop = so.FindProperty("catalog");
+            prop.arraySize = catalog.Count;
+            for (int i = 0; i < catalog.Count; i++) prop.GetArrayElementAtIndex(i).objectReferenceValue = catalog[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Report.AppendLine($"+ Çakma üretim ekranı ({catalog.Count} ürün)");
+        }
+
+        // Arayüze yoklama ekranı: ürünlere "[F] Yokla" eylemini kendisi ekler.
+        private static void EnsureInspection()
+        {
+            GameObject ui = GameObject.Find(UiName);
+            if (ui == null || ui.transform.Find("Yoklama") != null) return;
+            var go = new GameObject("Yoklama", typeof(RectTransform));
+            go.transform.SetParent(ui.transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            go.AddComponent<InspectMinigame>();
+            Report.AppendLine("+ Yoklama ekranı ([F] Yokla: orijinal mi sahte mi?)");
         }
 
         // ---------------- Para ve satıcı ----------------

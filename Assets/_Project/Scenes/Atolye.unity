@@ -891,6 +891,84 @@ Transform:
   - {fileID: 552916310}
   m_Father: {fileID: 521784719}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &406959641
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 406959642}
+  - component: {fileID: 406959643}
+  m_Layer: 0
+  m_Name: Cakma
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &406959642
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 406959641}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2143220805}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &406959643
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 406959641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b1e52c7c81313b46bae13ab2334a177, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AlmostOriginal.Repair.FakeMinigame
+  catalog:
+  - {fileID: 11400000, guid: f8f2c826b1fe80f4bb2249524ea94ed1, type: 2}
+  - {fileID: 11400000, guid: 2f7cb60e6d570c64ca25100484a92cbe, type: 2}
+  - {fileID: 11400000, guid: 254d81585a02aae4c9fccb7ac9ab6a87, type: 2}
+  - {fileID: 11400000, guid: 1fd30c15198c499498144d2c487c1372, type: 2}
+  - {fileID: 11400000, guid: d732fb2c3c191454692f1b2103f81809, type: 2}
+  - {fileID: 11400000, guid: b39c97dec4a82a84dadbe6be0244473f, type: 2}
+  - {fileID: 11400000, guid: dd4f432fbfef667438e03bbac84815a7, type: 2}
+  - {fileID: 11400000, guid: 1ba0b85f2f05f7c49831efaf206708fb, type: 2}
+  - {fileID: 11400000, guid: fdb5a3396c6c66b40ba7918e3fc068af, type: 2}
+  - {fileID: 11400000, guid: 56fa3e14bad2f97498be521ad5703f7e, type: 2}
+  - {fileID: 11400000, guid: 7ba5ab7d555c4a64ca3d4ec21d653659, type: 2}
+  - {fileID: 11400000, guid: 926233814ad6157499991397c109bb58, type: 2}
+  - {fileID: 11400000, guid: b64fac9dee53b724d99740dd2bc41dba, type: 2}
+  - {fileID: 11400000, guid: 327e5a5fd6caf2941ad91252c15857c8, type: 2}
+  - {fileID: 11400000, guid: d7f9fd6df573b7a4ca8ce57117ad4f07, type: 2}
+  materialCostRatio:
+  - 0.1
+  - 0.25
+  - 0.5
+  materialScore:
+  - 0.5
+  - 0.75
+  - 1
+  zoneWidth:
+  - 0.12
+  - 0.2
+  - 0.3
+  missMultiplier: 0.6
+  needleSpeed: 0.9
 --- !u!1 &520793727
 GameObject:
   m_ObjectHideFlags: 0
@@ -2048,6 +2126,7 @@ Transform:
   - {fileID: 1510246334}
   - {fileID: 963884777}
   - {fileID: 1982705283}
+  - {fileID: 1401684656}
   m_Father: {fileID: 666766216}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &938481622
@@ -2903,6 +2982,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7853035133792808989, guid: b62c742363ba63d4b8599f7103fc62e4, type: 3}
   m_PrefabInstance: {fileID: 1384721394}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1401684655
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1401684656}
+  m_Layer: 0
+  m_Name: UretimNoktasi
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1401684656
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1401684655}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.1, y: 0.96, z: -0.1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 927439628}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1434097329
 GameObject:
   m_ObjectHideFlags: 0
@@ -3139,6 +3249,7 @@ GameObject:
   - component: {fileID: 1510246337}
   - component: {fileID: 1510246336}
   - component: {fileID: 1510246335}
+  - component: {fileID: 1510246338}
   m_Layer: 0
   m_Name: Alet_Panosu
   m_TagString: Untagged
@@ -3239,6 +3350,19 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1510246333}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1510246338
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1510246333}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2b9f08e8434bb04cb155e62b769cc1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AlmostOriginal.Repair.FakeProductionStation
+  spawnPoint: {fileID: 1401684656}
 --- !u!1 &1542338613
 GameObject:
   m_ObjectHideFlags: 0
@@ -4620,6 +4744,54 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1898539815}
   m_CullTransparentMesh: 1
+--- !u!1 &1904429573
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1904429574}
+  - component: {fileID: 1904429575}
+  m_Layer: 0
+  m_Name: Yoklama
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1904429574
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1904429573}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2143220805}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1904429575
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1904429573}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70753d69a900a024fa83a3c4b5c4ba6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AlmostOriginal.Repair.InspectMinigame
 --- !u!1 &1942948622
 GameObject:
   m_ObjectHideFlags: 0
@@ -5327,6 +5499,8 @@ RectTransform:
   - {fileID: 1898539816}
   - {fileID: 1890990091}
   - {fileID: 635169543}
+  - {fileID: 406959642}
+  - {fileID: 1904429574}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
