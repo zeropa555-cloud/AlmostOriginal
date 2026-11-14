@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d61cca600a3ebef40980c759afb51649, type: 3}
+  m_Name: URN_sac_kurutma
+  m_EditorClassIdentifier: Assembly-CSharp::AlmostOriginal.Products.ProductData
+  id: sac_kurutma
+  displayName: Dryzon
+  productType: "Sa\xE7 kurutma makinesi"
+  category: 2
+  brokenDescription: "S\u0131cak \xFCflemiyor"
+  parts:
+  - name: "Ba\u015fl\u0131k"
+    value: 0
+  - name: "Kablo"
+    value: 0
+  - name: "Kasa"
+    value: 0
+  - name: "Motor"
+    value: 0
+  - name: "Rezistans"
+    value: 0
+  buyBroken:
+    min: 100
+    max: 300
+  sellOriginal:
+    min: 1500
+    max: 2200
+  canBeFaked: 1
+  fakeCost: 250
+  sellFake:
+    min: 900
+    max: 1200
+  fakeTells:
+  - "Kablo kal\u0131nl\u0131\u011F\u0131"
+  - "Is\u0131 ayar\u0131"
+  - Etiket
+  minigames: 7
+  inPlaytest: 1
+  prefab: {fileID: 7282680246382844776, guid: 95accbb9847bc6748a59e9ac850f9857, type: 3}
+  icon: {fileID: 0}

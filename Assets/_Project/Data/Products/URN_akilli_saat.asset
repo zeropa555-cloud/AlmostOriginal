@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d61cca600a3ebef40980c759afb51649, type: 3}
+  m_Name: URN_akilli_saat
+  m_EditorClassIdentifier: Assembly-CSharp::AlmostOriginal.Products.ProductData
+  id: akilli_saat
+  displayName: Samsara Nebula Saat
+  productType: "Ak\u0131ll\u0131 saat"
+  category: 0
+  brokenDescription: "A\xE7\u0131lm\u0131yor / kay\u0131\u015F kopuk"
+  parts:
+  - name: "Kay\u0131\u015f"
+    value: 0
+  - name: "Kasa"
+    value: 0
+  - name: "Ekran"
+    value: 0
+  - name: "Pil"
+    value: 0
+  buyBroken:
+    min: 500
+    max: 1200
+  sellOriginal:
+    min: 4000
+    max: 5500
+  canBeFaked: 1
+  fakeCost: 700
+  sellFake:
+    min: 2500
+    max: 3500
+  fakeTells:
+  - "Kay\u0131\u015F tokas\u0131"
+  - "A\xE7\u0131l\u0131\u015F logosu"
+  - "Arka kapak grav\xFCr\xFC"
+  minigames: 7
+  inPlaytest: 1
+  prefab: {fileID: 2759811675232475266, guid: d7ab42f3fd29a4a4bb15d33a951d57e0, type: 3}
+  icon: {fileID: 0}

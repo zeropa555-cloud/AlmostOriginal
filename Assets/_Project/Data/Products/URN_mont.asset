@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d61cca600a3ebef40980c759afb51649, type: 3}
+  m_Name: URN_mont
+  m_EditorClassIdentifier: Assembly-CSharp::AlmostOriginal.Products.ProductData
+  id: mont
+  displayName: The South Slope
+  productType: Mont
+  category: 1
+  brokenDescription: Fermuar bozuk / lekeli
+  parts:
+  - name: "Logo nak\u0131\u015f\u0131"
+    value: 0
+  - name: "Fermuar"
+    value: 0
+  - name: "Kuma\u015f"
+    value: 0
+  - name: "Dolgu"
+    value: 0
+  buyBroken:
+    min: 300
+    max: 700
+  sellOriginal:
+    min: 5000
+    max: 7000
+  canBeFaked: 1
+  fakeCost: 600
+  sellFake:
+    min: 2500
+    max: 3500
+  fakeTells:
+  - "Logo nak\u0131\u015F\u0131"
+  - "\u0130\xE7 dolgu"
+  - "Fermuar \xE7ekece\u011Fi"
+  minigames: 3
+  inPlaytest: 0
+  prefab: {fileID: 6190071731508320317, guid: 45137f0f837cc8942ae0fa597984ffbf, type: 3}
+  icon: {fileID: 0}

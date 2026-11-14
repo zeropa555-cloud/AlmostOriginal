@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d61cca600a3ebef40980c759afb51649, type: 3}
+  m_Name: URN_kulaklik
+  m_EditorClassIdentifier: Assembly-CSharp::AlmostOriginal.Products.ProductData
+  id: kulaklik
+  displayName: "Kay\u0131s\u0131 \xC7ekirdek"
+  productType: "Kablosuz kulakl\u0131k"
+  category: 0
+  brokenDescription: Bir taraf ses vermiyor
+  parts:
+  - name: "Kutu"
+    value: 0
+  - name: "\u015earj kutusu"
+    value: 0
+  - name: "Pil"
+    value: 0
+  - name: "Sol kulakl\u0131k"
+    value: 0
+  - name: "Sa\u011f kulakl\u0131k"
+    value: 0
+  buyBroken:
+    min: 300
+    max: 600
+  sellOriginal:
+    min: 2500
+    max: 3500
+  canBeFaked: 1
+  fakeCost: 400
+  sellFake:
+    min: 1500
+    max: 2200
+  fakeTells:
+  - "E\u015Fle\u015Fme ad\u0131"
+  - Kutudaki hologram
+  - "\u015Earj kutusu mente\u015Fesi"
+  minigames: 7
+  inPlaytest: 1
+  prefab: {fileID: 981981217112072863, guid: bf16ab1f70127b442afdd8b3dea629fe, type: 3}
+  icon: {fileID: 0}

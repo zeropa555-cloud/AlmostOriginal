@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d61cca600a3ebef40980c759afb51649, type: 3}
+  m_Name: URN_ayakkabi
+  m_EditorClassIdentifier: Assembly-CSharp::AlmostOriginal.Products.ProductData
+  id: ayakkabi
+  displayName: "Zafer R\xFCzg\xE2r Maks"
+  productType: "Spor ayakkab\u0131"
+  category: 1
+  brokenDescription: "Taban a\xE7\u0131lm\u0131\u015F / kirli"
+  parts:
+  - name: "Kutu"
+    value: 0
+  - name: "Ba\u011fc\u0131k"
+    value: 0
+  - name: "\u0130\u00e7 etiket"
+    value: 0
+  - name: "Saya"
+    value: 0
+  - name: "Taban"
+    value: 0
+  buyBroken:
+    min: 200
+    max: 500
+  sellOriginal:
+    min: 3000
+    max: 4500
+  canBeFaked: 1
+  fakeCost: 350
+  sellFake:
+    min: 1800
+    max: 2500
+  fakeTells:
+  - "Diki\u015F aral\u0131\u011F\u0131"
+  - "\u0130\xE7 etiket kodu"
+  - Taban logosu
+  minigames: 3
+  inPlaytest: 1
+  prefab: {fileID: 3830522232366721637, guid: 4586f8d701bafbf4ebe81dfdf30ef808, type: 3}
+  icon: {fileID: 0}

@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d61cca600a3ebef40980c759afb51649, type: 3}
+  m_Name: URN_konsol
+  m_EditorClassIdentifier: Assembly-CSharp::AlmostOriginal.Products.ProductData
+  id: konsol
+  displayName: "Soyo Oyun Dura\u011F\u0131 5"
+  productType: Oyun konsolu
+  category: 0
+  brokenDescription: "A\u015F\u0131r\u0131 \u0131s\u0131n\u0131p kapan\u0131yor"
+  parts:
+  - name: "Kol"
+    value: 0
+  - name: "Kol"
+    value: 0
+  - name: "Kasa"
+    value: 0
+  - name: "Disk okuyucu"
+    value: 0
+  - name: "Fan"
+    value: 0
+  - name: "G\u00fc\u00e7 kart\u0131"
+    value: 0
+  buyBroken:
+    min: 2000
+    max: 4000
+  sellOriginal:
+    min: 12000
+    max: 15000
+  canBeFaked: 0
+  fakeCost: 0
+  sellFake:
+    min: 0
+    max: 0
+  fakeTells: []
+  minigames: 5
+  inPlaytest: 0
+  prefab: {fileID: 910427347095123342, guid: 6e6fd5cf7e5105345b259785da3afdb8, type: 3}
+  icon: {fileID: 0}

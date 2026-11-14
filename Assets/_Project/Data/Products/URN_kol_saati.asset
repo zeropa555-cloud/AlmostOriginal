@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d61cca600a3ebef40980c759afb51649, type: 3}
+  m_Name: URN_kol_saati
+  m_EditorClassIdentifier: Assembly-CSharp::AlmostOriginal.Products.ProductData
+  id: kol_saati
+  displayName: "Rovaltex Dalg\u0131\xE7"
+  productType: "Kol saati (l\xFCks)"
+  category: 1
+  brokenDescription: "Durmu\u015F / cam\u0131 \xE7izik"
+  parts:
+  - name: "Kordon"
+    value: 0
+  - name: "Kasa"
+    value: 0
+  - name: "Kadran"
+    value: 0
+  - name: "Mekanizma"
+    value: 0
+  buyBroken:
+    min: 800
+    max: 2000
+  sellOriginal:
+    min: 40000
+    max: 60000
+  canBeFaked: 1
+  fakeCost: 1500
+  sellFake:
+    min: 10000
+    max: 18000
+  fakeTells:
+  - "Saniye ibresi ak\u0131\u015F\u0131"
+  - Arka kapak seri no
+  - "A\u011F\u0131rl\u0131k"
+  minigames: 3
+  inPlaytest: 0
+  prefab: {fileID: 950670109325179555, guid: 2a4adad5135a7a943922a0506a1cffd6, type: 3}
+  icon: {fileID: 0}

@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d61cca600a3ebef40980c759afb51649, type: 3}
+  m_Name: URN_tablet
+  m_EditorClassIdentifier: Assembly-CSharp::AlmostOriginal.Products.ProductData
+  id: tablet
+  displayName: "Kay\u0131s\u0131 Tabla Air"
+  productType: Tablet
+  category: 0
+  brokenDescription: "Ekran \xE7atlak / \u015Farj alm\u0131yor"
+  parts:
+  - name: "Kalem"
+    value: 0
+  - name: "Kasa"
+    value: 0
+  - name: "Ekran"
+    value: 0
+  - name: "Batarya"
+    value: 0
+  - name: "Anakart"
+    value: 0
+  buyBroken:
+    min: 1200
+    max: 2500
+  sellOriginal:
+    min: 8000
+    max: 11000
+  canBeFaked: 1
+  fakeCost: 2000
+  sellFake:
+    min: 5000
+    max: 7000
+  fakeTells:
+  - Kalem uyumu
+  - "Men\xFC yaz\u0131 tipi"
+  - "Kasa a\u011F\u0131rl\u0131\u011F\u0131"
+  minigames: 7
+  inPlaytest: 1
+  prefab: {fileID: 6082891152330330260, guid: 50376c192f2091c438696f076e2799e2, type: 3}
+  icon: {fileID: 0}

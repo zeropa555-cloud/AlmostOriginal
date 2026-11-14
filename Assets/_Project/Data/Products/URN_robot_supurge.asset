@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d61cca600a3ebef40980c759afb51649, type: 3}
+  m_Name: URN_robot_supurge
+  m_EditorClassIdentifier: Assembly-CSharp::AlmostOriginal.Products.ProductData
+  id: robot_supurge
+  displayName: "iS\xFCp\xFCr Tango"
+  productType: "Robot s\xFCp\xFCrge"
+  category: 2
+  brokenDescription: "Duvara \xE7arp\u0131p duruyor"
+  parts:
+  - name: "F\u0131r\u00e7a"
+    value: 0
+  - name: "Kasa"
+    value: 0
+  - name: "Sens\u00f6r"
+    value: 0
+  - name: "Batarya"
+    value: 0
+  - name: "Motor"
+    value: 0
+  buyBroken:
+    min: 800
+    max: 1800
+  sellOriginal:
+    min: 8000
+    max: 10000
+  canBeFaked: 0
+  fakeCost: 0
+  sellFake:
+    min: 0
+    max: 0
+  fakeTells: []
+  minigames: 5
+  inPlaytest: 0
+  prefab: {fileID: 287113414714544615, guid: 6e1058187c82d5c4dae8e8602ffc9d77, type: 3}
+  icon: {fileID: 0}

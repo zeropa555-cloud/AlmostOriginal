@@ -1,0 +1,753 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using AlmostOriginal.Economy;
+using AlmostOriginal.Interaction;
+using AlmostOriginal.Inventory;
+using AlmostOriginal.Player;
+using AlmostOriginal.Products;
+using AlmostOriginal.Repair;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace AlmostOriginal.EditorTools
+{
+    /// <summary>
+    /// Tek tıkla atölye sahnesini kurar ve yeni eklenen içerikleri sahneye koyar.
+    /// Menü: Almost Original > Sahneyi Kur - Güncelle
+    ///
+    /// Kurallar:
+    /// - Sadece EKSİK olanı ekler. Var olan nesneleri silmez, taşımaz, ayarını değiştirmez;
+    ///   yani elle yaptığın düzenlemeler korunur. İstediğin kadar tekrar basabilirsin.
+    /// - Models/Items içine atılan .fbx/.obj -> otomatik "alınabilir eşya" prefab'ı olur ve tezgâha konur.
+    /// - Models/Props içine atılan .fbx/.obj -> otomatik sabit dekor prefab'ı olur ve "Yeni Eklenenler" sırasına konur.
+    /// - Prefabs/Items ve Prefabs/Props içine elle koyduğun prefab'lar da aynı şekilde sahneye eklenir.
+    /// Soğuk yol (sadece editörde, butona basınca): performans kuralları gevşek.
+    /// </summary>
+    public static class SceneBuilder
+    {
+        private const string Root = "Assets/_Project";
+        private const string ScenePath = Root + "/Scenes/Atolye.unity";
+        private const string MaterialsDir = Root + "/Materials/Greybox";
+        private const string ItemModelsDir = Root + "/Models/Items";
+        private const string PropModelsDir = Root + "/Models/Props";
+        private const string ItemPrefabsDir = Root + "/Prefabs/Items";
+        private const string PropPrefabsDir = Root + "/Prefabs/Props";
+
+        private const string EnvGroup = "--- ORTAM ---";
+        private const string PlayerName = "Oyuncu";
+        private const string ItemsGroup = "--- ESYALAR ---";
+        private const string PropsGroup = "--- YENI EKLENENLER (yerini sen ayarla) ---";
+        private const string UiName = "UI";
+        private const string TestPrefix = "Test_";
+
+        // Oda ölçüleri (metre). 1 birim = 1 metre.
+        private const float RoomWidthM = 12f;
+        private const float RoomDepthM = 10f;
+        private const float WallHeightM = 3f;
+        private const float WallThicknessM = 0.2f;
+        private const float DoorWidthM = 1.2f;
+        private const float BenchHeightM = 0.9f;
+        private static readonly Vector3 BenchPosition = new Vector3(0f, 0f, 3.6f);
+        private static readonly Vector3 BenchSizeM = new Vector3(2.4f, BenchHeightM, 0.8f);
+        private static readonly Vector3 PlayerSpawn = new Vector3(0f, 0f, -2.5f);
+
+        private static readonly StringBuilder Report = new StringBuilder();
+
+        [MenuItem("Almost Original/Sahneyi Kur - Güncelle", priority = 0)]
+        public static void BuildOrUpdate()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                EditorUtility.DisplayDialog("Almost Original", "Önce Play modundan çık, sonra tekrar bas. Play'deyken yapılan değişiklikler kaydedilmez.", "Tamam");
+                return;
+            }
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            Report.Clear();
+            EnsureLayer(HeldItemOverlay.LayerName);
+            EnsureFolders();
+            Scene scene = OpenOrCreateScene();
+
+            Dictionary<string, Material> mats = EnsureMaterials();
+            EnsureEnvironment(mats);
+            EnsurePlayer();
+            EnsureUi();
+            EnsureStorageZones();
+            EnsureInventoryPanel();
+            EnsureWallet();
+            EnsureMoneyHud();
+            EnsureVendor(mats);
+            EnsureRepair(mats);
+
+            RemoveTestItemsIfProductsExist();
+            ImportModelsAsPrefabs(ItemModelsDir, ItemPrefabsDir, isItem: true);
+            ImportModelsAsPrefabs(PropModelsDir, PropPrefabsDir, isItem: false);
+            if (AssetDatabase.FindAssets("t:Prefab", new[] { ItemPrefabsDir }).Length == 0)
+            {
+                CreateTestItems(mats);
+            }
+            PlaceNewPrefabs(ItemPrefabsDir, ItemsGroup, isItem: true);
+            PlaceNewPrefabs(PropPrefabsDir, PropsGroup, isItem: false);
+
+            EnsureInBuildSettings();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+
+            string summary = Report.Length == 0 ? "Her şey zaten yerinde, yeni bir şey eklenmedi." : Report.ToString();
+            Debug.Log("[SceneBuilder] Bitti.\n" + summary);
+            EditorUtility.DisplayDialog("Almost Original", summary, "Tamam");
+        }
+
+        [MenuItem("Almost Original/Klasörleri Göster", priority = 20)]
+        public static void RevealFolders()
+        {
+            EnsureFolders();
+            EditorUtility.FocusProjectWindow();
+            Selection.activeObject = AssetDatabase.LoadAssetAtPath<Object>(Root + "/Models");
+        }
+
+        // ---------------- Katman ----------------
+
+        private static void EnsureLayer(string layerName)
+        {
+            Object[] assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset");
+            if (assets.Length == 0)
+            {
+                Debug.LogError("[SceneBuilder] TagManager okunamadı; katman eklenemedi.");
+                return;
+            }
+            var tagManager = new SerializedObject(assets[0]);
+            SerializedProperty layers = tagManager.FindProperty("layers");
+            for (int i = 0; i < layers.arraySize; i++)
+            {
+                if (layers.GetArrayElementAtIndex(i).stringValue == layerName) return;
+            }
+            for (int i = 8; i < layers.arraySize; i++) // 0-7 Unity'nin kendi katmanları.
+            {
+                SerializedProperty slot = layers.GetArrayElementAtIndex(i);
+                if (!string.IsNullOrEmpty(slot.stringValue)) continue;
+                slot.stringValue = layerName;
+                tagManager.ApplyModifiedPropertiesWithoutUndo();
+                Report.AppendLine($"+ Katman: {layerName} ({i})");
+                return;
+            }
+            Debug.LogError("[SceneBuilder] Boş katman kalmadı; " + layerName + " eklenemedi.");
+        }
+
+        // ---------------- Klasör ve sahne ----------------
+
+        private static void EnsureFolders()
+        {
+            string[] dirs =
+            {
+                Root, Root + "/Scenes", Root + "/Scripts", Root + "/Materials", MaterialsDir,
+                Root + "/Models", ItemModelsDir, PropModelsDir, Root + "/Prefabs", ItemPrefabsDir, PropPrefabsDir,
+                Root + "/Audio", Root + "/Textures",
+            };
+            foreach (string dir in dirs)
+            {
+                if (AssetDatabase.IsValidFolder(dir)) continue;
+                string parent = Path.GetDirectoryName(dir)?.Replace('\\', '/');
+                AssetDatabase.CreateFolder(parent, Path.GetFileName(dir));
+                Report.AppendLine("+ Klasör: " + dir);
+            }
+        }
+
+        private static Scene OpenOrCreateScene()
+        {
+            Scene active = SceneManager.GetActiveScene();
+            if (active.path == ScenePath) return active;
+
+            if (File.Exists(ScenePath))
+            {
+                return EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            }
+
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+            GameObject defaultCamera = GameObject.Find("Main Camera");
+            if (defaultCamera != null) Object.DestroyImmediate(defaultCamera); // Oyuncunun kamerası kullanılacak.
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            Report.AppendLine("+ Sahne: " + ScenePath);
+            return scene;
+        }
+
+        private static void EnsureInBuildSettings()
+        {
+            List<EditorBuildSettingsScene> scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            foreach (EditorBuildSettingsScene s in scenes)
+            {
+                if (s.path == ScenePath) return;
+            }
+            scenes.Insert(0, new EditorBuildSettingsScene(ScenePath, true));
+            EditorBuildSettings.scenes = scenes.ToArray();
+            Report.AppendLine("+ Build Settings'e eklendi");
+        }
+
+        // ---------------- Malzemeler (geçici gri kutu paleti) ----------------
+
+        private static Dictionary<string, Material> EnsureMaterials()
+        {
+            var mats = new Dictionary<string, Material>
+            {
+                ["Zemin"] = EnsureMaterial("MAT_Grey_Zemin", new Color(0.42f, 0.42f, 0.44f)),
+                ["Duvar"] = EnsureMaterial("MAT_Grey_Duvar", new Color(0.72f, 0.71f, 0.68f)),
+                ["Mobilya"] = EnsureMaterial("MAT_Grey_Mobilya", new Color(0.55f, 0.47f, 0.38f)),
+                ["Esya"] = EnsureMaterial("MAT_Grey_Esya", new Color(0.95f, 0.55f, 0.18f)),
+            };
+            return mats;
+        }
+
+        private static Material EnsureMaterial(string name, Color color)
+        {
+            string path = MaterialsDir + "/" + name + ".mat";
+            Material existing = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (existing != null) return existing;
+
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null)
+            {
+                Debug.LogError("[SceneBuilder] URP Lit shader bulunamadı; malzeme pembe görünebilir.");
+                shader = Shader.Find("Standard");
+            }
+            var mat = new Material(shader) { name = name };
+            mat.SetColor("_BaseColor", color);
+            mat.color = color;
+            AssetDatabase.CreateAsset(mat, path);
+            Report.AppendLine("+ Malzeme: " + name);
+            return mat;
+        }
+
+        // ---------------- Ortam (gri kutu atölye) ----------------
+
+        private static void EnsureEnvironment(Dictionary<string, Material> m)
+        {
+            Transform env = EnsureGroup(EnvGroup);
+            float halfW = RoomWidthM * 0.5f;
+            float halfD = RoomDepthM * 0.5f;
+            float wallY = WallHeightM * 0.5f;
+
+            EnsureBox(env, "Zemin", new Vector3(0f, -0.05f, 0f), new Vector3(RoomWidthM, 0.1f, RoomDepthM), m["Zemin"]);
+            EnsureBox(env, "Duvar_Kuzey", new Vector3(0f, wallY, halfD), new Vector3(RoomWidthM, WallHeightM, WallThicknessM), m["Duvar"]);
+            EnsureBox(env, "Duvar_Dogu", new Vector3(halfW, wallY, 0f), new Vector3(WallThicknessM, WallHeightM, RoomDepthM), m["Duvar"]);
+            EnsureBox(env, "Duvar_Bati", new Vector3(-halfW, wallY, 0f), new Vector3(WallThicknessM, WallHeightM, RoomDepthM), m["Duvar"]);
+
+            // Güney duvarı: ortada kapı boşluğu.
+            float sideW = (RoomWidthM - DoorWidthM) * 0.5f;
+            float sideX = DoorWidthM * 0.5f + sideW * 0.5f;
+            EnsureBox(env, "Duvar_Guney_Sol", new Vector3(-sideX, wallY, -halfD), new Vector3(sideW, WallHeightM, WallThicknessM), m["Duvar"]);
+            EnsureBox(env, "Duvar_Guney_Sag", new Vector3(sideX, wallY, -halfD), new Vector3(sideW, WallHeightM, WallThicknessM), m["Duvar"]);
+            EnsureBox(env, "Kapi_Ust", new Vector3(0f, 2.55f, -halfD), new Vector3(DoorWidthM, 0.9f, WallThicknessM), m["Duvar"]);
+
+            EnsureBox(env, "Tezgah", BenchPosition + Vector3.up * (BenchHeightM * 0.5f), BenchSizeM, m["Mobilya"]);
+            EnsureShelf(env, "Raf_1", new Vector3(-halfW + 0.35f, 0f, 1.5f), m["Mobilya"]);
+            EnsureShelf(env, "Raf_2", new Vector3(-halfW + 0.35f, 0f, -1f), m["Mobilya"]);
+        }
+
+        private static void EnsureShelf(Transform parent, string name, Vector3 basePos, Material mat)
+        {
+            if (parent.Find(name) != null) return;
+            var shelf = new GameObject(name);
+            shelf.transform.SetParent(parent, false);
+            shelf.transform.localPosition = basePos;
+            shelf.transform.localRotation = Quaternion.Euler(0f, 90f, 0f); // Önü odanın içine baksın.
+
+            const float width = 1.4f, height = 2f, depth = 0.45f, board = 0.04f;
+            EnsureBox(shelf.transform, "Yan_Sol", new Vector3(-width * 0.5f, height * 0.5f, 0f), new Vector3(board, height, depth), mat);
+            EnsureBox(shelf.transform, "Yan_Sag", new Vector3(width * 0.5f, height * 0.5f, 0f), new Vector3(board, height, depth), mat);
+            for (int i = 0; i < 4; i++)
+            {
+                float y = 0.1f + i * 0.6f;
+                EnsureBox(shelf.transform, "Kat_" + (i + 1), new Vector3(0f, y, 0f), new Vector3(width, board, depth), mat);
+            }
+            Report.AppendLine("+ Raf: " + name);
+        }
+
+        private static void EnsureBox(Transform parent, string name, Vector3 localPos, Vector3 size, Material mat)
+        {
+            if (parent.Find(name) != null) return;
+            GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            box.name = name;
+            box.transform.SetParent(parent, false);
+            box.transform.localPosition = localPos;
+            box.transform.localScale = size;
+            box.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            GameObjectUtility.SetStaticEditorFlags(box, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ContributeGI);
+            if (parent.name == EnvGroup) Report.AppendLine("+ Ortam: " + name);
+        }
+
+        private static Transform EnsureGroup(string name)
+        {
+            GameObject go = GameObject.Find(name);
+            if (go != null) return go.transform;
+            go = new GameObject(name);
+            Report.AppendLine("+ Grup: " + name);
+            return go.transform;
+        }
+
+        // ---------------- Oyuncu ----------------
+
+        private static void EnsurePlayer()
+        {
+            if (GameObject.Find(PlayerName) != null) return;
+
+            var player = new GameObject(PlayerName);
+            player.transform.position = PlayerSpawn;
+            var cc = player.AddComponent<CharacterController>();
+            cc.radius = 0.3f;
+            cc.height = 1.8f;
+            cc.center = new Vector3(0f, 0.9f, 0f);
+            cc.stepOffset = 0.35f;
+
+            var cameraRoot = new GameObject("KameraKoku").transform;
+            cameraRoot.SetParent(player.transform, false);
+            cameraRoot.localPosition = new Vector3(0f, 1.65f, 0f);
+
+            var camGo = new GameObject("OyuncuKamerasi");
+            camGo.tag = "MainCamera";
+            camGo.transform.SetParent(cameraRoot, false);
+            var cam = camGo.AddComponent<Camera>();
+            cam.nearClipPlane = 0.05f;
+            cam.fieldOfView = 70f;
+            camGo.AddComponent<AudioListener>();
+
+            var hold = new GameObject("TutmaNoktasi").transform;
+            hold.SetParent(camGo.transform, false);
+            hold.localPosition = new Vector3(0.15f, -0.2f, 0.75f);
+
+            var controller = player.AddComponent<FirstPersonController>();
+            SetRef(controller, "cameraRoot", cameraRoot);
+
+            var interactor = player.AddComponent<Interactor>();
+            SetRef(interactor, "viewCamera", cam);
+            SetRef(interactor, "holdPoint", hold);
+
+            Report.AppendLine("+ Oyuncu (kamera, hareket, etkileşim)");
+        }
+
+        // ---------------- Arayüz ----------------
+
+        private static void EnsureUi()
+        {
+            if (GameObject.Find(UiName) != null) return;
+
+            var canvasGo = new GameObject(UiName, typeof(RectTransform));
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            var crossGo = new GameObject("Nisangah", typeof(RectTransform));
+            crossGo.transform.SetParent(canvasGo.transform, false);
+            var crossRt = (RectTransform)crossGo.transform;
+            crossRt.sizeDelta = new Vector2(6f, 6f);
+            var crosshair = crossGo.AddComponent<Image>();
+            crosshair.raycastTarget = false;
+
+            var labelGo = new GameObject("EtkilesimYazisi", typeof(RectTransform));
+            labelGo.transform.SetParent(canvasGo.transform, false);
+            var labelRt = (RectTransform)labelGo.transform;
+            labelRt.anchoredPosition = new Vector2(0f, -70f);
+            labelRt.sizeDelta = new Vector2(800f, 50f);
+            var label = labelGo.AddComponent<Text>();
+            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.fontSize = 30;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.color = Color.white;
+            label.raycastTarget = false;
+            var outline = labelGo.AddComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.8f);
+            outline.effectDistance = new Vector2(2f, -2f);
+
+            var prompt = canvasGo.AddComponent<InteractionPromptUI>();
+            SetRef(prompt, "label", label);
+            SetRef(prompt, "crosshair", crosshair);
+
+            Report.AppendLine("+ Arayüz (nişangâh, etkileşim yazısı)");
+        }
+
+        // ---------------- Tamir ----------------
+
+        // Ayrı bir tamir tezgâhı (kuzey-batı köşede, rafların yanında): üstünde tamir alanı, arkasında alet panosu.
+        // Bozuk ürün bu tezgâhtayken [F] Tamir et açılır. Arayüze de tamir mini oyunu eklenir.
+        private static readonly Vector3 RepairBenchPosition = new Vector3(-3.6f, 0f, 4.2f);
+        private static readonly Vector3 RepairBenchSizeM = new Vector3(1.6f, 0.95f, 0.75f);
+
+        private static void EnsureRepair(Dictionary<string, Material> m)
+        {
+            Transform env = EnsureGroup(EnvGroup);
+            Transform bench = env.Find("Tamir_Tezgahi");
+            if (bench == null)
+            {
+                var benchGo = new GameObject("Tamir_Tezgahi");
+                benchGo.transform.SetParent(env, false);
+                benchGo.transform.localPosition = RepairBenchPosition;
+                bench = benchGo.transform;
+
+                Material dark = EnsureMaterial("MAT_Grey_Tamir", new Color(0.30f, 0.36f, 0.34f));
+                float h = RepairBenchSizeM.y;
+                EnsureBox(bench, "Govde", new Vector3(0f, h * 0.5f, 0f), RepairBenchSizeM, dark);
+                EnsureBox(bench, "Mengene", new Vector3(0.62f, h + 0.06f, 0.2f), new Vector3(0.18f, 0.12f, 0.14f), m["Mobilya"]);
+                EnsureBox(bench, "Alet_Panosu", new Vector3(0f, 1.55f, 0.36f), new Vector3(1.5f, 0.9f, 0.03f), m["Mobilya"]);
+                EnsureBox(bench, "Lamba", new Vector3(-0.6f, h + 0.25f, 0.25f), new Vector3(0.06f, 0.5f, 0.06f), dark);
+                Report.AppendLine("+ Tamir tezgâhı (kuzey-batı köşe)");
+            }
+
+            // Tamir alanı tamir tezgâhının üstünde olmalı. Eski sürümde büyük tezgâhtaydı: oradan buraya taşınır.
+            Transform zone = env.Find("TamirAlani");
+            if (zone != null && zone.parent != bench)
+            {
+                Object.DestroyImmediate(zone.gameObject);
+                zone = null;
+                Report.AppendLine("- Eski tamir alanı (büyük tezgâh) kaldırıldı");
+            }
+            if (bench.Find("TamirAlani") == null)
+            {
+                var zoneGo = new GameObject("TamirAlani");
+                zoneGo.transform.SetParent(bench, false);
+                zoneGo.transform.localPosition = new Vector3(0f, RepairBenchSizeM.y + 0.3f, 0f);
+                var box = zoneGo.AddComponent<BoxCollider>();
+                box.isTrigger = true;
+                box.size = new Vector3(RepairBenchSizeM.x, 0.6f, RepairBenchSizeM.z);
+                zoneGo.AddComponent<RepairBenchZone>();
+                Report.AppendLine("+ Tamir alanı (tamir tezgâhının üstü)");
+            }
+
+            GameObject ui = GameObject.Find(UiName);
+            if (ui == null || ui.transform.Find("Tamir") != null) return;
+            var go = new GameObject("Tamir", typeof(RectTransform));
+            go.transform.SetParent(ui.transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            go.AddComponent<RepairMinigame>();
+            Report.AppendLine("+ Tamir mini oyunu ([F] Tamir et)");
+        }
+
+        // ---------------- Para ve satıcı ----------------
+
+        private static void EnsureWallet()
+        {
+            GameObject player = GameObject.Find(PlayerName);
+            if (player == null || player.GetComponent<Wallet>() != null) return;
+            player.AddComponent<Wallet>();
+            Report.AppendLine("+ Cüzdan (başlangıç 5.000 TL)");
+        }
+
+        private static void EnsureMoneyHud()
+        {
+            GameObject ui = GameObject.Find(UiName);
+            if (ui == null || ui.transform.Find("ParaGostergesi") != null) return;
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Text label = CreateText(ui.transform, "ParaGostergesi", font, 40, TextAnchor.UpperRight,
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-520f, -90f), new Vector2(-30f, -25f));
+            label.fontStyle = FontStyle.Bold;
+            var outline = label.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.8f);
+            outline.effectDistance = new Vector2(2f, -2f);
+            var hud = ui.GetComponent<MoneyHUD>();
+            if (hud == null) hud = ui.AddComponent<MoneyHUD>();
+            SetRef(hud, "label", label);
+            Report.AppendLine("+ Para göstergesi (sağ üst)");
+        }
+
+        // Doğu duvarı önünde bir satıcı masası; üstünde 4 ürün satışta. İleride bit pazarına taşınacak.
+        private static void EnsureVendor(Dictionary<string, Material> m)
+        {
+            Transform env = EnsureGroup(EnvGroup);
+            if (env.Find("Satici") != null) return;
+
+            var vendor = new GameObject("Satici");
+            vendor.transform.SetParent(env, false);
+            vendor.transform.localPosition = new Vector3(RoomWidthM * 0.5f - 0.75f, 0f, 1f);
+
+            const float tableHeight = 0.8f;
+            EnsureBox(vendor.transform, "Masa", new Vector3(0f, tableHeight * 0.5f, 0f), new Vector3(0.7f, tableHeight, 1.9f), m["Mobilya"]);
+
+            var points = new Transform[4];
+            for (int i = 0; i < points.Length; i++)
+            {
+                var point = new GameObject("UrunNoktasi_" + (i + 1)).transform;
+                point.SetParent(vendor.transform, false);
+                point.localPosition = new Vector3(0f, tableHeight + 0.01f, -0.7f + i * 0.46f);
+                point.localRotation = Quaternion.Euler(0f, -90f, 0f); // Ürünler oyuncuya dönük.
+                points[i] = point;
+            }
+
+            var stall = vendor.AddComponent<VendorStall>();
+            var so = new SerializedObject(stall);
+            SerializedProperty pointsProp = so.FindProperty("spawnPoints");
+            pointsProp.arraySize = points.Length;
+            for (int i = 0; i < points.Length; i++) pointsProp.GetArrayElementAtIndex(i).objectReferenceValue = points[i];
+
+            var stock = new List<ProductData>();
+            foreach (string guid in AssetDatabase.FindAssets("t:ProductData", new[] { Root + "/Data/Products" }))
+            {
+                var data = AssetDatabase.LoadAssetAtPath<ProductData>(AssetDatabase.GUIDToAssetPath(guid));
+                if (data != null && data.InPlaytest && data.Prefab != null) stock.Add(data);
+            }
+            SerializedProperty stockProp = so.FindProperty("stock");
+            stockProp.arraySize = stock.Count;
+            for (int i = 0; i < stock.Count; i++) stockProp.GetArrayElementAtIndex(i).objectReferenceValue = stock[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            if (stock.Count == 0)
+                Debug.LogWarning("[SceneBuilder] Satıcının stoğu boş. Önce 'Almost Original > Ürünleri Oluştur'a bas, sonra Satici'yi silip tekrar kur.");
+            Report.AppendLine($"+ Satıcı masası ({stock.Count} ürün çeşidi, 4 ürün satışta)");
+        }
+
+        // ---------------- Depo alanları ve envanter ----------------
+
+        // Ortamdaki her rafın içine bir depo alanı koyar (rafa konan ürün "depoda" sayılır).
+        private static void EnsureStorageZones()
+        {
+            GameObject env = GameObject.Find(EnvGroup);
+            if (env == null) return;
+            foreach (Transform child in env.transform)
+            {
+                if (!child.name.StartsWith("Raf_") || child.Find("DepoAlani") != null) continue;
+                var zoneGo = new GameObject("DepoAlani");
+                zoneGo.transform.SetParent(child, false);
+                zoneGo.transform.localPosition = new Vector3(0f, 1.05f, 0f);
+                var box = zoneGo.AddComponent<BoxCollider>();
+                box.isTrigger = true;
+                box.size = new Vector3(1.36f, 2.0f, 0.5f);
+                var zone = zoneGo.AddComponent<StorageZone>();
+                var so = new SerializedObject(zone);
+                so.FindProperty("zoneName").stringValue = child.name.Replace("_", " ");
+                so.ApplyModifiedPropertiesWithoutUndo();
+                Report.AppendLine("+ Depo alanı: " + child.name);
+            }
+        }
+
+        private static void EnsureInventoryPanel()
+        {
+            GameObject ui = GameObject.Find(UiName);
+            if (ui == null || ui.transform.Find("EnvanterPaneli") != null) return;
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            var panelGo = new GameObject("EnvanterPaneli", typeof(RectTransform));
+            panelGo.transform.SetParent(ui.transform, false);
+            var panelRt = (RectTransform)panelGo.transform;
+            panelRt.sizeDelta = new Vector2(1000f, 640f);
+            var bg = panelGo.AddComponent<Image>();
+            bg.color = new Color(0.06f, 0.07f, 0.09f, 0.88f);
+            bg.raycastTarget = false;
+
+            Text title = CreateText(panelGo.transform, "Baslik", font, 34, TextAnchor.UpperLeft,
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(30f, -70f), new Vector2(-30f, -20f));
+            title.text = "ENVANTER";
+            title.fontStyle = FontStyle.Bold;
+
+            Text body = CreateText(panelGo.transform, "Liste", font, 24, TextAnchor.UpperLeft,
+                new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(30f, 70f), new Vector2(-30f, -85f));
+            body.supportRichText = true;
+            body.verticalOverflow = VerticalWrapMode.Truncate;
+
+            Text summary = CreateText(panelGo.transform, "Ozet", font, 22, TextAnchor.LowerLeft,
+                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(30f, 20f), new Vector2(-30f, 60f));
+            summary.color = new Color(1f, 0.75f, 0.4f);
+
+            var panel = ui.GetComponent<InventoryPanel>();
+            if (panel == null) panel = ui.AddComponent<InventoryPanel>();
+            SetRef(panel, "panelRoot", panelGo);
+            SetRef(panel, "bodyText", body);
+            SetRef(panel, "summaryText", summary);
+            panelGo.SetActive(false);
+            Report.AppendLine("+ Envanter paneli (Tab)");
+        }
+
+        private static Text CreateText(Transform parent, string name, Font font, int size, TextAnchor anchor,
+            Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.offsetMin = offsetMin;
+            rt.offsetMax = offsetMax;
+            var text = go.AddComponent<Text>();
+            text.font = font;
+            text.fontSize = size;
+            text.alignment = anchor;
+            text.color = Color.white;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        // ---------------- Yeni modeller -> prefab ----------------
+
+        private static void ImportModelsAsPrefabs(string modelDir, string prefabDir, bool isItem)
+        {
+            foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { modelDir }))
+            {
+                string modelPath = AssetDatabase.GUIDToAssetPath(guid);
+                string name = Path.GetFileNameWithoutExtension(modelPath);
+                string prefabPath = prefabDir + "/" + name + ".prefab";
+                if (File.Exists(prefabPath)) continue; // Prefab var: senin ayarların korunur.
+
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+                if (model == null) continue;
+
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(model);
+                instance.name = name;
+                AddFittedBoxCollider(instance);
+                if (isItem) MakePickup(instance, name);
+                else GameObjectUtility.SetStaticEditorFlags(instance, StaticEditorFlags.BatchingStatic);
+
+                PrefabUtility.SaveAsPrefabAsset(instance, prefabPath);
+                Object.DestroyImmediate(instance);
+                Report.AppendLine("+ Yeni model prefab oldu: " + name + (isItem ? " (alınabilir)" : " (dekor)"));
+            }
+        }
+
+        private static void AddFittedBoxCollider(GameObject go)
+        {
+            Renderer[] renderers = go.GetComponentsInChildren<Renderer>();
+            if (renderers.Length == 0) return;
+            Bounds world = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++) world.Encapsulate(renderers[i].bounds);
+
+            var box = go.AddComponent<BoxCollider>();
+            Vector3 lossy = go.transform.lossyScale;
+            box.center = go.transform.InverseTransformPoint(world.center);
+            box.size = new Vector3(
+                world.size.x / Mathf.Max(lossy.x, 0.0001f),
+                world.size.y / Mathf.Max(lossy.y, 0.0001f),
+                world.size.z / Mathf.Max(lossy.z, 0.0001f));
+        }
+
+        private static void MakePickup(GameObject go, string displayName)
+        {
+            var body = go.GetComponent<Rigidbody>();
+            if (body == null) body = go.AddComponent<Rigidbody>();
+            body.mass = 1f;
+            var pickup = go.GetComponent<Pickup>();
+            if (pickup == null) pickup = go.AddComponent<Pickup>();
+            var so = new SerializedObject(pickup);
+            so.FindProperty("displayName").stringValue = displayName;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // Gerçek ürünler (URN_*) oluşturulduysa geçici Test_ eşyalarını sahneden ve klasörden kaldırır.
+        // Prefab'lar kalıcı silinmez, işletim sisteminin çöp kutusuna gider.
+        private static void RemoveTestItemsIfProductsExist()
+        {
+            bool hasProducts = false;
+            foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { ItemPrefabsDir }))
+            {
+                if (Path.GetFileName(AssetDatabase.GUIDToAssetPath(guid)).StartsWith("URN_")) { hasProducts = true; break; }
+            }
+            if (!hasProducts) return;
+
+            GameObject group = GameObject.Find(ItemsGroup);
+            if (group != null)
+            {
+                for (int i = group.transform.childCount - 1; i >= 0; i--)
+                {
+                    GameObject child = group.transform.GetChild(i).gameObject;
+                    string childName = child.name;
+                    if (!childName.StartsWith(TestPrefix)) continue;
+                    Object.DestroyImmediate(child);
+                    Report.AppendLine("- Sahneden kaldırıldı: " + childName);
+                }
+            }
+
+            foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { ItemPrefabsDir }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!Path.GetFileName(path).StartsWith(TestPrefix)) continue;
+                if (AssetDatabase.MoveAssetToTrash(path)) Report.AppendLine("- Test eşyası çöpe: " + Path.GetFileName(path));
+                else Debug.LogWarning("[SceneBuilder] Silinemedi: " + path);
+            }
+        }
+
+        private static void CreateTestItems(Dictionary<string, Material> m)
+        {
+            CreateTestItem("Test_Kutu", PrimitiveType.Cube, new Vector3(0.3f, 0.2f, 0.25f), m["Esya"]);
+            CreateTestItem("Test_Telefon", PrimitiveType.Cube, new Vector3(0.09f, 0.03f, 0.17f), m["Esya"]);
+            CreateTestItem("Test_Sise", PrimitiveType.Cylinder, new Vector3(0.1f, 0.13f, 0.1f), m["Esya"]);
+        }
+
+        private static void CreateTestItem(string name, PrimitiveType shape, Vector3 scale, Material mat)
+        {
+            GameObject go = GameObject.CreatePrimitive(shape);
+            go.name = name;
+            go.transform.localScale = scale;
+            go.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            MakePickup(go, name.Replace("Test_", "") + " (test)");
+            PrefabUtility.SaveAsPrefabAsset(go, ItemPrefabsDir + "/" + name + ".prefab");
+            Object.DestroyImmediate(go);
+            Report.AppendLine("+ Test eşyası: " + name);
+        }
+
+        // ---------------- Prefab'ları sahneye yerleştir ----------------
+
+        private static void PlaceNewPrefabs(string prefabDir, string groupName, bool isItem)
+        {
+            string[] guids = AssetDatabase.FindAssets("t:Prefab", new[] { prefabDir });
+            if (guids.Length == 0) return;
+
+            Transform group = EnsureGroup(groupName);
+            var placed = new HashSet<GameObject>();
+            foreach (Transform child in group)
+            {
+                GameObject source = PrefabUtility.GetCorrespondingObjectFromSource(child.gameObject);
+                if (source != null) placed.Add(source);
+            }
+
+            int slot = group.childCount;
+            foreach (string guid in guids)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+                if (prefab == null || placed.Contains(prefab)) continue;
+
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, group);
+                instance.transform.position = isItem ? ItemSlot(slot) : PropSlot(slot);
+                slot++;
+                Report.AppendLine("+ Sahneye eklendi: " + prefab.name);
+            }
+        }
+
+        // Eşyalar tezgâhın üstüne sıra sıra; dolunca bir sıra arkaya.
+        private static Vector3 ItemSlot(int index)
+        {
+            const int perRow = 6;
+            float spacing = (BenchSizeM.x - 0.3f) / (perRow - 1);
+            int row = (index / perRow) % 2;
+            int col = index % perRow;
+            float x = BenchPosition.x - BenchSizeM.x * 0.5f + 0.15f + col * spacing;
+            float z = BenchPosition.z - 0.2f + row * 0.35f;
+            float y = BenchHeightM + 0.15f + (index / (perRow * 2)) * 0.3f; // Taşarsa üst üste düşer.
+            return new Vector3(x, y, z);
+        }
+
+        // Dekorlar doğu duvarı önünde bekleme sırası; yerini sen ayarlarsın.
+        private static Vector3 PropSlot(int index)
+        {
+            return new Vector3(RoomWidthM * 0.5f - 1.2f, 0f, -RoomDepthM * 0.5f + 1f + index * 1.5f);
+        }
+
+        private static void SetRef(Object target, string field, Object value)
+        {
+            var so = new SerializedObject(target);
+            SerializedProperty prop = so.FindProperty(field);
+            if (prop == null)
+            {
+                Debug.LogError($"[SceneBuilder] {target.GetType().Name}.{field} bulunamadı.");
+                return;
+            }
+            prop.objectReferenceValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+}

@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d61cca600a3ebef40980c759afb51649, type: 3}
+  m_Name: URN_tencere
+  m_EditorClassIdentifier: Assembly-CSharp::AlmostOriginal.Products.ProductData
+  id: tencere
+  displayName: "Taval\xE9"
+  productType: Tencere seti
+  category: 2
+  brokenDescription: "Dibi yan\u0131k / sap\u0131 k\u0131r\u0131k"
+  parts:
+  - name: "Kapaklar"
+    value: 0
+  - name: "Saplar"
+    value: 0
+  - name: "Tencere"
+    value: 0
+  - name: "Tencere"
+    value: 0
+  - name: "Tencere"
+    value: 0
+  buyBroken:
+    min: 200
+    max: 500
+  sellOriginal:
+    min: 3000
+    max: 4000
+  canBeFaked: 1
+  fakeCost: 400
+  sellFake:
+    min: 1500
+    max: 2200
+  fakeTells:
+  - "Taban kal\u0131nl\u0131\u011F\u0131"
+  - "Yap\u0131\u015Fmaz kaplama"
+  - "Sap vidas\u0131"
+  minigames: 3
+  inPlaytest: 0
+  prefab: {fileID: 2176908183718376352, guid: 20b9259e4ce88264984f7d80b3a476ee, type: 3}
+  icon: {fileID: 0}

@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d61cca600a3ebef40980c759afb51649, type: 3}
+  m_Name: URN_canta
+  m_EditorClassIdentifier: Assembly-CSharp::AlmostOriginal.Products.ProductData
+  id: canta
+  displayName: Lucien Voltan
+  productType: "Deri \xE7anta"
+  category: 1
+  brokenDescription: "Fermuar bozuk / y\u0131pranm\u0131\u015F"
+  parts:
+  - name: "Toz torbas\u0131"
+    value: 0
+  - name: "Metal logo"
+    value: 0
+  - name: "Fermuar"
+    value: 0
+  - name: "Astar"
+    value: 0
+  - name: "G\u00f6vde"
+    value: 0
+  buyBroken:
+    min: 400
+    max: 900
+  sellOriginal:
+    min: 15000
+    max: 20000
+  canBeFaked: 1
+  fakeCost: 900
+  sellFake:
+    min: 6000
+    max: 9000
+  fakeTells:
+  - "Fermuar markas\u0131"
+  - "Diki\u015F say\u0131s\u0131"
+  - "Metal logo a\u011F\u0131rl\u0131\u011F\u0131"
+  minigames: 3
+  inPlaytest: 1
+  prefab: {fileID: 2368545589883286095, guid: ad5b45d5a2e96b34d9d0e9244fd38552, type: 3}
+  icon: {fileID: 0}

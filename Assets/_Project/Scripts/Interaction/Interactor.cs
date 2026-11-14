@@ -1,0 +1,160 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace AlmostOriginal.Interaction
+{
+    /// <summary>
+    /// Kameranın baktığı yere ışın atar, IInteractable bulursa yazıyı gösterir, E'ye basılınca çalıştırır.
+    /// Eldeki eşyayı da tutar (tek eşya). Sıcak yol: karede 1 raycast, tahsis yok.
+    /// </summary>
+    public sealed class Interactor : MonoBehaviour
+    {
+        [SerializeField] private Camera viewCamera;
+        [Tooltip("Eşyanın elde durduğu nokta (kameranın alt nesnesi).")]
+        [SerializeField] private Transform holdPoint;
+        [SerializeField] private InteractionPromptUI promptUI;
+        [SerializeField] private float reachM = 2.5f;
+        [Tooltip("Tam isabet olmazsa bu yarıçapta yakındaki eşya da sayılır (ince eşyalar için).")]
+        [SerializeField] private float aimAssistRadiusM = 0.12f;
+
+        private const string DropPrompt = "[E]  Bırak";
+        private const string PlacePrompt = "[E]  Yerleştir     [R]  Döndür";
+
+        private Collider _lastCollider;
+        private IInteractable _cachedForLast;
+        private ISecondaryInteractable _cachedSecondaryForLast;
+        private IInteractable _target;
+        private ISecondaryInteractable _secondary;
+        private string _lastPrimary;
+        private string _lastSecondary;
+        private string _combinedPrompt;
+        private string _shownPrompt;
+        private PlacementController _placement;
+
+        public Transform HoldPoint => holdPoint;
+        public Transform ViewTransform => viewCamera != null ? viewCamera.transform : null;
+        public Pickup Held { get; private set; }
+        public Collider PlayerCollider { get; private set; }
+
+        private void Awake()
+        {
+            PlayerCollider = GetComponentInParent<CharacterController>();
+            if (viewCamera == null) viewCamera = GetComponentInChildren<Camera>();
+            if (promptUI == null) promptUI = FindAnyObjectByType<InteractionPromptUI>();
+            if (viewCamera != null) HeldItemOverlay.Setup(viewCamera);
+            _placement = GetComponent<PlacementController>();
+            if (_placement == null) _placement = gameObject.AddComponent<PlacementController>();
+            if (viewCamera == null || holdPoint == null)
+            {
+                Debug.LogError("[Interactor] viewCamera veya holdPoint eksik; etkileşim kapalı.", this);
+                enabled = false;
+            }
+        }
+
+        private void Update()
+        {
+            Keyboard keyboard = Keyboard.current;
+            bool locked = Cursor.lockState == CursorLockMode.Locked;
+            bool pressed = keyboard != null && keyboard.eKey.wasPressedThisFrame && locked;
+            bool secondaryPressed = keyboard != null && keyboard.fKey.wasPressedThisFrame && locked;
+
+            if (Held != null)
+            {
+                bool canPlace = _placement.UpdatePreview(viewCamera, keyboard, Mouse.current);
+                ShowPrompt(canPlace ? PlacePrompt : DropPrompt);
+                if (!pressed) return;
+                if (canPlace) _placement.Place();
+                else Held.Drop();
+                return;
+            }
+
+            FindTarget();
+            bool available = _target != null && _target.CanInteract(this);
+            bool secondaryAvailable = _secondary != null && _secondary.CanSecondary(this);
+            ShowPrompt(Compose(available ? _target.Prompt : null, secondaryAvailable ? _secondary.SecondaryPrompt : null));
+            if (available && pressed) _target.Interact(this);
+            else if (secondaryAvailable && secondaryPressed) _secondary.Secondary(this);
+        }
+
+        // İki yazıyı yan yana koyar; birleşik yazı sadece parçalardan biri değişince yeniden oluşur.
+        private string Compose(string primary, string secondary)
+        {
+            if (secondary == null) return primary;
+            if (primary == null) return secondary;
+            if (!ReferenceEquals(primary, _lastPrimary) || !ReferenceEquals(secondary, _lastSecondary))
+            {
+                _lastPrimary = primary;
+                _lastSecondary = secondary;
+                _combinedPrompt = primary + "      " + secondary;
+            }
+            return _combinedPrompt;
+        }
+
+        /// <summary>Mini oyun gibi tam ekran işlerde yazıyı gizler.</summary>
+        public void ClearPrompt() => ShowPrompt(null);
+
+        private void FindTarget()
+        {
+            Transform cam = viewCamera.transform;
+            Collider hitCollider = null;
+
+            // 1) Tam isabet. 2) Değmediyse ince eşyalar (telefon, şişe) için kalın ışın.
+            if (Physics.Raycast(cam.position, cam.forward, out RaycastHit hit, reachM,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                hitCollider = hit.collider;
+            }
+            if ((hitCollider == null || ResolveTarget(hitCollider) == null) &&
+                Physics.SphereCast(cam.position, aimAssistRadiusM, cam.forward, out RaycastHit wide, reachM,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
+                ResolveTarget(wide.collider) != null)
+            {
+                hitCollider = wide.collider;
+            }
+
+            if (hitCollider == null)
+            {
+                _lastCollider = null;
+                _target = null;
+                _secondary = null;
+                return;
+            }
+            _target = ResolveTarget(hitCollider);
+            _secondary = _cachedSecondaryForLast;
+        }
+
+        // Aynı collider için GetComponentInParent tekrarlanmaz (karede tahsis yok).
+        private IInteractable ResolveTarget(Collider collider)
+        {
+            if (collider == _lastCollider) return _cachedForLast;
+            _lastCollider = collider;
+            _cachedForLast = collider.GetComponentInParent<IInteractable>();
+            _cachedSecondaryForLast = collider.GetComponentInParent<ISecondaryInteractable>();
+            return _cachedForLast;
+        }
+
+        private void ShowPrompt(string text)
+        {
+            if (ReferenceEquals(text, _shownPrompt)) return; // Yazı sadece değişince güncellenir.
+            _shownPrompt = text;
+            if (promptUI == null) return;
+            if (text == null) promptUI.Hide();
+            else promptUI.Show(text);
+        }
+
+        internal void SetHeld(Pickup pickup)
+        {
+            Held = pickup;
+            if (_placement != null)
+            {
+                if (pickup != null) _placement.Begin(pickup, PlayerCollider);
+                else _placement.End();
+            }
+            _lastCollider = null; // Bırakınca hedef yeniden aransın.
+            _cachedForLast = null;
+            _cachedSecondaryForLast = null;
+            _target = null;
+            _secondary = null;
+        }
+    }
+}

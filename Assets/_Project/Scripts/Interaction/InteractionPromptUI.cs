@@ -1,0 +1,32 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace AlmostOriginal.Interaction
+{
+    /// <summary>Ekran ortasındaki nişangâh ve altındaki "[E] Al" yazısı.</summary>
+    public sealed class InteractionPromptUI : MonoBehaviour
+    {
+        [SerializeField] private Text label;
+        [SerializeField] private Image crosshair;
+        [SerializeField] private Color idleCrosshair = new Color(1f, 1f, 1f, 0.6f);
+        [SerializeField] private Color activeCrosshair = new Color(1f, 0.62f, 0.2f, 1f);
+
+        private void Awake() => Hide();
+
+        public void Show(string text)
+        {
+            if (label != null)
+            {
+                label.text = text;
+                label.enabled = true;
+            }
+            if (crosshair != null) crosshair.color = activeCrosshair;
+        }
+
+        public void Hide()
+        {
+            if (label != null) label.enabled = false;
+            if (crosshair != null) crosshair.color = idleCrosshair;
+        }
+    }
+}

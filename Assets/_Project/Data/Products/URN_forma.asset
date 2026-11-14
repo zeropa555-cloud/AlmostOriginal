@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d61cca600a3ebef40980c759afb51649, type: 3}
+  m_Name: URN_forma
+  m_EditorClassIdentifier: Assembly-CSharp::AlmostOriginal.Products.ProductData
+  id: forma
+  displayName: "\xDC\xE7 \u015Eerit"
+  productType: "Futbol formas\u0131"
+  category: 1
+  brokenDescription: "Bask\u0131 soyulmu\u015F"
+  parts:
+  - name: "Numara"
+    value: 0
+  - name: "Sponsor bask\u0131s\u0131"
+    value: 0
+  - name: "Arma"
+    value: 0
+  - name: "Kuma\u015f"
+    value: 0
+  buyBroken:
+    min: 100
+    max: 250
+  sellOriginal:
+    min: 1800
+    max: 2500
+  canBeFaked: 1
+  fakeCost: 150
+  sellFake:
+    min: 900
+    max: 1300
+  fakeTells:
+  - "Arma i\u015Fleme mi bask\u0131 m\u0131"
+  - Yaka etiketi
+  - "Kuma\u015F dokusu"
+  minigames: 3
+  inPlaytest: 1
+  prefab: {fileID: 350266170633709996, guid: 9617321368b3ce940a88fa54a5e5a399, type: 3}
+  icon: {fileID: 0}

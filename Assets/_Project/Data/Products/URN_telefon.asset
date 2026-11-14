@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d61cca600a3ebef40980c759afb51649, type: 3}
+  m_Name: URN_telefon
+  m_EditorClassIdentifier: Assembly-CSharp::AlmostOriginal.Products.ProductData
+  id: telefon
+  displayName: "Kay\u0131s\u0131 Fon 18 Pro"
+  productType: "Ak\u0131ll\u0131 telefon"
+  category: 0
+  brokenDescription: "K\u0131r\u0131k ekran / \u015Fi\u015Fmi\u015F pil"
+  parts:
+  - name: "Kasa"
+    value: 0
+  - name: "Ekran"
+    value: 0
+  - name: "Batarya"
+    value: 0
+  - name: "Kamera"
+    value: 0
+  - name: "Anakart"
+    value: 0
+  buyBroken:
+    min: 1500
+    max: 3000
+  sellOriginal:
+    min: 9000
+    max: 12000
+  canBeFaked: 1
+  fakeCost: 2500
+  sellFake:
+    min: 6000
+    max: 8000
+  fakeTells:
+  - "Logo yaz\u0131 tipi"
+  - Seri no etiketi
+  - "Kutu bask\u0131 kalitesi"
+  minigames: 7
+  inPlaytest: 1
+  prefab: {fileID: 4859538659079599881, guid: 439bb0dee46c59d4cb6cf36927c2c88e, type: 3}
+  icon: {fileID: 0}
