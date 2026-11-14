@@ -72,6 +72,8 @@ namespace AlmostOriginal.Repair
         private Text _title;
         private Text _steps;
         private Text _message;
+        private Text _partInfo;
+        private int _focus = -1; // Açıklaması gösterilen parça.
         private RectTransform _list;
         private Font _font;
 
@@ -127,6 +129,7 @@ namespace AlmostOriginal.Repair
             _mistakes = 0;
             _spent = 0;
             _busy = false;
+            _focus = -1;
             SetupParts(product);
 
             _player.InputLocked = true;
@@ -233,6 +236,7 @@ namespace AlmostOriginal.Repair
         private void OnTest(int i)
         {
             if (_busy) return;
+            _focus = i;
             StartCoroutine(Work(testSeconds, "Ölçülüyor: " + _parts[i].Name + " ...", () =>
             {
                 _parts[i].Tested = true;
@@ -248,10 +252,11 @@ namespace AlmostOriginal.Repair
                 Mistake("Önce dıştaki parçayı sökmelisin: " + _parts[OutermostInstalled()].Name);
                 return;
             }
+            _focus = i;
             StartCoroutine(Work(removeSeconds, "Sökülüyor: " + _parts[i].Name + " ...", () =>
             {
                 _parts[i].Removed = true;
-                SetMessage(_parts[i].Name + " söküldü.");
+                SetMessage(_parts[i].Faulty ? _parts[i].Name + " söküldü. Arızalı: yenisini al ya da stoktan tak." : _parts[i].Name + " söküldü.");
             }));
         }
 
@@ -299,6 +304,7 @@ namespace AlmostOriginal.Repair
                 Mistake(_parts[i].Name + " arızalı; önce değiştir.");
                 return;
             }
+            _focus = i;
             int next = NextToInstall();
             if (i != next)
             {
@@ -386,8 +392,8 @@ namespace AlmostOriginal.Repair
             rt.anchorMin = new Vector2(1f, 0f);
             rt.anchorMax = new Vector2(1f, 1f);
             rt.pivot = new Vector2(1f, 0.5f);
-            rt.sizeDelta = new Vector2(640f, -120f);
-            rt.anchoredPosition = new Vector2(-30f, 0f);
+            rt.sizeDelta = new Vector2(640f, -170f);
+            rt.anchoredPosition = new Vector2(-30f, -45f); // Üstteki para/şüphe göstergesinin altında başlasın.
             var bg = _panel.AddComponent<Image>();
             bg.color = new Color(0.06f, 0.07f, 0.09f, 0.92f);
 
@@ -402,13 +408,18 @@ namespace AlmostOriginal.Repair
             var listGo = new GameObject("Parcalar", typeof(RectTransform));
             listGo.transform.SetParent(_panel.transform, false);
             _list = (RectTransform)listGo.transform;
-            Anchor(_list, 0f, 0f, 1f, 1f, 24f, 150f, -24f, -130f);
+            Anchor(_list, 0f, 0f, 1f, 1f, 24f, 265f, -24f, -130f);
             var layout = listGo.AddComponent<VerticalLayoutGroup>();
             layout.spacing = 8f;
             layout.childControlHeight = true;
             layout.childControlWidth = true;
             layout.childForceExpandHeight = false;
             layout.childForceExpandWidth = true;
+
+            // Parça açıklaması: parça adına tıklayınca ya da test/sök/tak sırasında o parçayı anlatır.
+            _partInfo = MakeText(_panel.transform, 17, FontStyle.Normal, TextAnchor.UpperLeft);
+            _partInfo.color = new Color(0.72f, 0.82f, 0.9f);
+            Anchor(_partInfo.rectTransform, 0f, 0f, 1f, 0f, 24f, 150f, -24f, 260f);
 
             _message = MakeText(_panel.transform, 22, FontStyle.Normal, TextAnchor.UpperLeft);
             _message.color = new Color(1f, 0.85f, 0.45f);
@@ -423,6 +434,7 @@ namespace AlmostOriginal.Repair
         private void Redraw()
         {
             for (int i = _list.childCount - 1; i >= 0; i--) Destroy(_list.GetChild(i).gameObject);
+            DrawPartInfo();
 
             int outer = OutermostInstalled();
             for (int i = 0; i < _parts.Count; i++)
@@ -441,8 +453,9 @@ namespace AlmostOriginal.Repair
                 rowSize.minHeight = 44f;
 
                 Text partLabel = MakeText(row.transform, 22, FontStyle.Bold, TextAnchor.MiddleLeft);
-                partLabel.text = (i + 1) + ". " + p.Name;
+                partLabel.text = (i + 1) + ". " + p.Name + (i == _focus ? "  <color=#90caf9>•</color>" : "");
                 partLabel.gameObject.AddComponent<LayoutElement>().preferredWidth = 190f;
+                MakeClickable(partLabel, () => { _focus = index; Redraw(); });
 
                 Text status = MakeText(row.transform, 20, FontStyle.Normal, TextAnchor.MiddleLeft);
                 status.text = StatusText(p);
@@ -461,6 +474,29 @@ namespace AlmostOriginal.Repair
                 }
                 if (p.Removed && !p.Faulty) AddRowButton(row.transform, "Tak", new Color(0.2f, 0.5f, 0.35f), () => OnInstall(index), interactable);
             }
+        }
+
+        private void DrawPartInfo()
+        {
+            if (_partInfo == null) return;
+            if (_focus < 0 || _focus >= _parts.Count)
+            {
+                _partInfo.text = "<i>Parça adına tıkla: ne işe yaradığını ve bozulunca ne olduğunu gör.</i>";
+                return;
+            }
+            PartState p = _parts[_focus];
+            string text = "<b>" + p.Name + ":</b> " + PartGuide.Describe(p.Name);
+            if (p.Removed && p.Faulty) text += "\n<color=#ffcc80>" + PartGuide.ReplaceOptions + "</color>";
+            _partInfo.text = text;
+        }
+
+        // Yazıyı tıklanabilir yapar (arka plansız buton).
+        private static void MakeClickable(Text text, UnityEngine.Events.UnityAction onClick)
+        {
+            text.raycastTarget = true;
+            var button = text.gameObject.AddComponent<Button>();
+            button.targetGraphic = text;
+            button.onClick.AddListener(onClick);
         }
 
         private static string StatusText(PartState p)

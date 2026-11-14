@@ -8,19 +8,32 @@ namespace AlmostOriginal.Day
     /// </summary>
     public static class DayStats
     {
-        public enum Kind { Satildi, TamirEdildi, CakmaUretildi, Sokuldu, Yoklandi }
+        public enum Kind { Satildi, TamirEdildi, CakmaUretildi, Sokuldu, Yoklandi, SatinAlindi, SahteAlindi }
 
-        private static readonly int[] Counts = new int[5];
+        private const int KindCount = 7;
+        private static readonly int[] Counts = new int[KindCount];
+        private static readonly int[] Totals = new int[KindCount]; // Oyun boyunca (görevler için; gün geçince sıfırlanmaz).
 
         public static int Income { get; private set; }
         public static int Spending { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => Reset();
+        private static void ResetStatics()
+        {
+            Reset();
+            for (int i = 0; i < Totals.Length; i++) Totals[i] = 0;
+        }
 
-        public static void Record(Kind kind) => Counts[(int)kind]++;
+        public static void Record(Kind kind)
+        {
+            Counts[(int)kind]++;
+            Totals[(int)kind]++;
+        }
 
         public static int Count(Kind kind) => Counts[(int)kind];
+
+        /// <summary>Oyunun başından beri toplam (görevler bunu kullanır).</summary>
+        public static int Total(Kind kind) => Totals[(int)kind];
 
         public static void AddMoneyDelta(int delta)
         {

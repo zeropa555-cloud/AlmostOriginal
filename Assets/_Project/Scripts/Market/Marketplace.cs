@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Text;
 using AlmostOriginal.Day;
 using AlmostOriginal.Economy;
+using AlmostOriginal.Inventory;
 using AlmostOriginal.Interaction;
 using AlmostOriginal.Player;
 using AlmostOriginal.Products;
@@ -309,7 +310,8 @@ namespace AlmostOriginal.Market
             return _listings.Count > 0 ? _listings[0] : null;
         }
 
-        // Satılabilecek ürünler: senin malın (satıcının değil), elde değil, ilanda değil, hurda değil. O(n log n), n ≈ 20.
+        // Satılabilecek ürünler: rafta (depoda) duran, senin malın (satıcının değil), elde değil, ilanda değil, hurda değil.
+        // Depo binası gelene kadar raf depo sayılır. O(ürün × raf + n log n), ~20 × 4.
         private void CollectCandidates()
         {
             _candidates.Clear();
@@ -320,6 +322,7 @@ namespace AlmostOriginal.Market
                 if (p == null || p.Data == null || p.IsHeld || IsListed(p)) continue;
                 if (p.TryGetComponent(out ForSaleTag sale) && sale.Active) continue;
                 if (p.ShownCondition == ProductCondition.Hurda) continue; // Hurda satılmaz; ancak sökülür.
+                if (StorageZone.Find(p.transform.position) == null) continue; // Sadece raftaki (depodaki) mal satılır.
                 if (p.EstimatedValue() <= 0) continue;
                 _candidates.Add(p);
             }
@@ -388,7 +391,7 @@ namespace AlmostOriginal.Market
             CollectCandidates();
             if (_candidates.Count == 0)
             {
-                Line(_left, "Satılacak ürün yok (satıcıdan al ya da üret).", 17);
+                Line(_left, "Rafta satılacak ürün yok. Satmak istediğin ürünü rafa koy (raf = depo).", 17);
                 return;
             }
             int shown = Mathf.Min(_candidates.Count, 7);

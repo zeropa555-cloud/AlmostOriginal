@@ -91,6 +91,30 @@ namespace AlmostOriginal.Economy
             return false;
         }
 
+        /// <summary>
+        /// Öğretici: tezgâhta etiketinde "sahte" yazan bir ürün olsun (zaten varsa dokunmaz).
+        /// Sahtesi yapılabilen, yoklanmamış ürünlerden sonuncusu seçilir ki diğerleri "belirsiz" kalsın. O(tezgâh), ~4.
+        /// </summary>
+        public bool PlaceTutorialFake()
+        {
+            ForSaleTag pick = null;
+            for (int i = 0; i < _onDisplay.Count; i++)
+            {
+                ForSaleTag tag = _onDisplay[i];
+                if (tag == null || !tag.Active) continue;
+                var product = tag.GetComponent<ProductInstance>();
+                if (product == null) continue;
+                if (product.IsFake && product.Verdict == AuthenticityVerdict.Sahte) return true; // Zaten var.
+                if (product.NeedsInspection) pick = tag;
+            }
+            if (pick == null) return false;
+            var fake = pick.GetComponent<ProductInstance>();
+            fake.MakeTutorialFake();
+            pick.SetPrice(PriceFor(fake));
+            pick.gameObject.name = fake.DisplayName + " (satışta, sahte)";
+            return true;
+        }
+
         private int PriceFor(ProductInstance product)
         {
             int baseValue = product != null ? product.EstimatedValue() : 0;

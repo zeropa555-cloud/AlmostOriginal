@@ -185,7 +185,7 @@ namespace AlmostOriginal.Repair
             _zone.anchorMin = new Vector2(_zoneMin, 0f);
             _zone.anchorMax = new Vector2(_zoneMax, 1f);
             _barRoot.SetActive(true);
-            _message.text = "Sök: " + PartName(index) + " — iğne yeşildeyken DURDUR'a bas (ya da Boşluk).";
+            _message.text = "Sök: " + PartName(index) + " — iğne yeşildeyken DURDUR'a bas (ya da Boşluk).\n" + PartInfoLine(index);
             Redraw();
         }
 
@@ -236,6 +236,15 @@ namespace AlmostOriginal.Repair
 
         private string PartName(int i) => _product.Data.Parts[i].name;
 
+        // Parçanın kısa açıklaması (PartGuide), mesaj alanında küçük ve soluk.
+        private string PartInfoLine(int i) => "<size=15><color=#b0c4d4>" + PartName(i) + ": " + PartGuide.Describe(PartName(i)) + "</color></size>";
+
+        private void ShowPartInfo(int i)
+        {
+            if (_aligning >= 0) return; // Zamanlama sırasında mesajı bozmayalım.
+            _message.text = PartInfoLine(i);
+        }
+
         // ---------------- Arayüz ----------------
 
         private void Redraw()
@@ -243,7 +252,7 @@ namespace AlmostOriginal.Repair
             ProtoUi.Clear(_content);
             if (_product == null) return;
             _title.text = "SÖKÜM: " + _product.DisplayName + "  (" + _product.ConditionLabel() + ")";
-            _info.text = "Parçaları dıştan içe sırayla sök. Iskalarsan parça kırılır. " +
+            _info.text = "Parçaları dıştan içe sırayla sök (parça adına tıkla: ne işe yarar). Iskalarsan parça kırılır. " +
                          (_fakeParts ? "Sahte üründe parçaların bir kısmı sahte (orijinallik oranı kadar orijinal). Sahte parça tamirde ürünü 'sahte parçalı' yapar."
                                      : "Orijinal parçalar stoğa girer. Hurda ve bozuk üründe bazı parçalar zaten ölüdür.");
 
@@ -254,6 +263,11 @@ namespace AlmostOriginal.Repair
                 Text label = ProtoUi.Label(row, 20, FontStyle.Bold, TextAnchor.MiddleLeft);
                 label.text = (i + 1) + ". " + PartName(i);
                 label.gameObject.AddComponent<LayoutElement>().preferredWidth = 220f;
+                int infoIndex = i;
+                label.raycastTarget = true;
+                var labelButton = label.gameObject.AddComponent<Button>();
+                labelButton.targetGraphic = label;
+                labelButton.onClick.AddListener(() => ShowPartInfo(infoIndex));
 
                 if (_results[i] == PartResult.Takili)
                 {
@@ -306,8 +320,8 @@ namespace AlmostOriginal.Repair
             rt.anchorMin = new Vector2(1f, 0f);
             rt.anchorMax = new Vector2(1f, 1f);
             rt.pivot = new Vector2(1f, 0.5f);
-            rt.sizeDelta = new Vector2(640f, -120f);
-            rt.anchoredPosition = new Vector2(-30f, 0f);
+            rt.sizeDelta = new Vector2(640f, -170f);
+            rt.anchoredPosition = new Vector2(-30f, -45f); // Üstteki para/şüphe göstergesinin altında başlasın.
 
             _title = ProtoUi.Label(_panel.transform, 24, FontStyle.Bold, TextAnchor.UpperLeft);
             ProtoUi.Anchor(_title.rectTransform, 0f, 1f, 1f, 1f, 22f, -56f, -22f, -16f);

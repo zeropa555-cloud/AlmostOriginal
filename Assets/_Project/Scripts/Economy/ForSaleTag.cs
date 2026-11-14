@@ -1,3 +1,4 @@
+using AlmostOriginal.Day;
 using AlmostOriginal.Interaction;
 using AlmostOriginal.Products;
 using UnityEngine;
@@ -58,6 +59,9 @@ namespace AlmostOriginal.Economy
             if (!_active) return true;
             if (_wallet == null || !_wallet.TrySpend(price)) return false;
             _active = false; // Artık senin; normal eşya gibi davranır.
+            DayStats.Record(DayStats.Kind.SatinAlindi);
+            var product = GetComponent<ProductInstance>();
+            if (product != null && product.Verdict == AuthenticityVerdict.Sahte) DayStats.Record(DayStats.Kind.SahteAlindi);
             transform.SetParent(null, true); // Satıcının altından çıkar.
             return true;
         }

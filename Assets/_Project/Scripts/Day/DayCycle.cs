@@ -77,7 +77,7 @@ namespace AlmostOriginal.Day
         private int _lastGiBucket = -1;
         private Wallet _wallet;
         private Reputation _reputation;
-        private VendorStall _vendor;
+        private VendorStall[] _vendors;
         private FirstPersonController _player;
         private Text _clock;
         private GameObject _summary;
@@ -92,7 +92,7 @@ namespace AlmostOriginal.Day
         {
             _wallet = FindAnyObjectByType<Wallet>();
             _reputation = FindAnyObjectByType<Reputation>();
-            _vendor = FindAnyObjectByType<VendorStall>();
+            _vendors = FindObjectsByType<VendorStall>(FindObjectsSortMode.None); // Bit pazarındaki bütün tezgâhlar.
             _player = FindAnyObjectByType<FirstPersonController>();
             _sun = RenderSettings.sun != null ? RenderSettings.sun : FindDirectionalLight();
             if (_sun != null)
@@ -206,7 +206,8 @@ namespace AlmostOriginal.Day
             _minutes = 0f;
             _shownMinute = -1;
             DayStats.Reset();
-            if (_vendor != null) _vendor.NewDay();
+            if (_vendors != null)
+                for (int i = 0; i < _vendors.Length; i++) if (_vendors[i] != null) _vendors[i].NewDay();
             if (_player != null) _player.InputLocked = false;
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;

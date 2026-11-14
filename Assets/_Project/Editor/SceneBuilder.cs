@@ -9,6 +9,7 @@ using AlmostOriginal.Market;
 using AlmostOriginal.Player;
 using AlmostOriginal.Products;
 using AlmostOriginal.Repair;
+using AlmostOriginal.Vehicle;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -91,6 +92,10 @@ namespace AlmostOriginal.EditorTools
             EnsureMarket(mats);
             EnsureReputation();
             EnsureDay(mats);
+            EnsurePhone();
+            EnsureOutdoor(mats);
+            EnsureTruck();
+            EnsureFleaMarket(mats);
 
             RemoveTestItemsIfProductsExist();
             ImportModelsAsPrefabs(ItemModelsDir, ItemPrefabsDir, isItem: true);
@@ -619,6 +624,219 @@ namespace AlmostOriginal.EditorTools
             Report.AppendLine("+ Gün döngüsü (saat, kepenk düğmesi, gün sonu özeti)");
         }
 
+        // ---------------- Dış alan: yol, bit pazarı yeri, kamyonet ----------------
+
+        private const float RoadLengthM = 175f;
+        private static readonly Vector3 TruckPosition = new Vector3(4f, 0.1f, -9f);
+
+        // Kapının önünden güneye uzanan yol, iki yanında gri kutu binalar, sonunda bit pazarı alanı (şimdilik boş).
+        private static void EnsureOutdoor(Dictionary<string, Material> m)
+        {
+            Transform env = EnsureGroup(EnvGroup);
+            if (env.Find("Dis_Alan") != null) return;
+            var outdoor = new GameObject("Dis_Alan").transform;
+            outdoor.SetParent(env, false);
+
+            Material ground = EnsureMaterial("MAT_Grey_DisZemin", new Color(0.42f, 0.47f, 0.38f));
+            Material road = EnsureMaterial("MAT_Grey_Yol", new Color(0.2f, 0.2f, 0.22f));
+            Material line = EnsureMaterial("MAT_Grey_YolCizgi", new Color(0.9f, 0.85f, 0.6f));
+            Material building = EnsureMaterial("MAT_Grey_Bina", new Color(0.62f, 0.6f, 0.57f));
+            Material plaza = EnsureMaterial("MAT_Grey_Pazar", new Color(0.55f, 0.5f, 0.42f));
+
+            float halfD = RoomDepthM * 0.5f;
+            float groundLen = RoadLengthM + 30f;
+            EnsureBox(outdoor, "Zemin", new Vector3(0f, -0.05f, -halfD - groundLen * 0.5f), new Vector3(60f, 0.1f, groundLen), ground);
+            EnsureBox(outdoor, "Kapi_Yolu", new Vector3(0f, 0.006f, -halfD - 3.5f), new Vector3(3f, 0.012f, 7f), road);
+            float roadStart = -halfD - 7f;
+            EnsureBox(outdoor, "Yol", new Vector3(0f, 0.008f, roadStart - RoadLengthM * 0.5f), new Vector3(7f, 0.016f, RoadLengthM), road);
+            for (int i = 0; i < 17; i++)
+                EnsureBox(outdoor, "Serit_" + i, new Vector3(0f, 0.018f, roadStart - 5f - i * 10f), new Vector3(0.15f, 0.005f, 4f), line);
+
+            // Yol kenarı binalar (yön bulmak için). Sabit liste: her kurulumda aynı.
+            float[] heights = { 6f, 9f, 5f, 12f, 7f, 8f, 10f, 6f };
+            for (int i = 0; i < heights.Length; i++)
+            {
+                float z = roadStart - 15f - i * 20f;
+                EnsureBox(outdoor, "Bina_Sol_" + i, new Vector3(-13f, heights[i] * 0.5f, z), new Vector3(10f, heights[i], 12f), building);
+                float h2 = heights[(i + 3) % heights.Length];
+                EnsureBox(outdoor, "Bina_Sag_" + i, new Vector3(13f, h2 * 0.5f, z - 6f), new Vector3(10f, h2, 12f), building);
+            }
+
+            // Bit pazarı alanı (16. madde: tezgâhlar buraya gelecek) ve dış sınır duvarları.
+            float plazaZ = roadStart - RoadLengthM - 10f;
+            EnsureBox(outdoor, "Bit_Pazari_Alani", new Vector3(0f, 0.01f, plazaZ), new Vector3(30f, 0.02f, 22f), plaza);
+            EnsureBox(outdoor, "Tabela_Bit_Pazari", new Vector3(0f, 2.5f, plazaZ + 11f), new Vector3(6f, 1.2f, 0.2f), line);
+            EnsureBox(outdoor, "Sinir_Bati", new Vector3(-29f, 1f, -halfD - groundLen * 0.5f), new Vector3(1f, 2f, groundLen), building);
+            EnsureBox(outdoor, "Sinir_Dogu", new Vector3(29f, 1f, -halfD - groundLen * 0.5f), new Vector3(1f, 2f, groundLen), building);
+            EnsureBox(outdoor, "Sinir_Guney", new Vector3(0f, 1f, -halfD - groundLen), new Vector3(60f, 2f, 1f), building);
+            Report.AppendLine("+ Dış alan: yol (" + RoadLengthM + " m), binalar, bit pazarı alanı");
+        }
+
+        // Kamyonet: kabin + açık kasa, gri kutular. Hareketli olduğu için statik işaretlenmez.
+        private static void EnsureTruck()
+        {
+            Transform env = EnsureGroup(EnvGroup);
+            if (env.Find("Kamyonet") != null) return;
+            var truckGo = new GameObject("Kamyonet");
+            Transform truck = truckGo.transform;
+            truck.SetParent(env, false);
+            truck.localPosition = TruckPosition;
+            truck.localRotation = Quaternion.Euler(0f, 180f, 0f); // Yola (güneye) baksın.
+
+            Material paint = EnsureMaterial("MAT_Grey_Kamyonet", new Color(0.25f, 0.45f, 0.65f));
+            Material dark = EnsureMaterial("MAT_Grey_Teker", new Color(0.1f, 0.1f, 0.1f));
+            Material glass = EnsureMaterial("MAT_Grey_Cam", new Color(0.55f, 0.7f, 0.8f));
+
+            TruckPart(truck, "Sasi", new Vector3(0f, 0.45f, 0f), new Vector3(2f, 0.5f, 4.8f), paint, true);
+            TruckPart(truck, "Kabin", new Vector3(0f, 1.25f, 1.25f), new Vector3(1.9f, 1.1f, 1.7f), paint, true);
+            TruckPart(truck, "On_Cam", new Vector3(0f, 1.4f, 2.11f), new Vector3(1.7f, 0.6f, 0.03f), glass, false);
+            TruckPart(truck, "Kasa_Taban", new Vector3(0f, 0.75f, -1.2f), new Vector3(1.9f, 0.1f, 2.3f), paint, true);
+            TruckPart(truck, "Kasa_Sol", new Vector3(-0.92f, 1.0f, -1.2f), new Vector3(0.06f, 0.45f, 2.3f), paint, true);
+            TruckPart(truck, "Kasa_Sag", new Vector3(0.92f, 1.0f, -1.2f), new Vector3(0.06f, 0.45f, 2.3f), paint, true);
+            TruckPart(truck, "Kasa_Arka", new Vector3(0f, 1.0f, -2.32f), new Vector3(1.9f, 0.45f, 0.06f), paint, true);
+            TruckPart(truck, "Kasa_On", new Vector3(0f, 1.0f, -0.08f), new Vector3(1.9f, 0.45f, 0.06f), paint, true);
+            float[] wx = { -1f, 1f }, wz = { 1.5f, -1.5f };
+            foreach (float x in wx)
+                foreach (float z in wz)
+                {
+                    GameObject wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    wheel.name = "Teker";
+                    Object.DestroyImmediate(wheel.GetComponent<Collider>());
+                    wheel.transform.SetParent(truck, false);
+                    wheel.transform.localPosition = new Vector3(x, 0.38f, z);
+                    wheel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                    wheel.transform.localScale = new Vector3(0.76f, 0.15f, 0.76f);
+                    wheel.GetComponent<MeshRenderer>().sharedMaterial = dark;
+                }
+
+            var camPoint = new GameObject("KameraNoktasi").transform;
+            camPoint.SetParent(truck, false);
+            camPoint.localPosition = new Vector3(0f, 3.4f, -7.5f);
+            camPoint.localRotation = Quaternion.Euler(14f, 0f, 0f);
+            var exitPoint = new GameObject("InisNoktasi").transform;
+            exitPoint.SetParent(truck, false);
+            exitPoint.localPosition = new Vector3(-2.1f, 0.1f, 1.2f);
+
+            var rb = truckGo.AddComponent<Rigidbody>();
+            rb.mass = 1200f;
+            var controller = truckGo.AddComponent<PickupTruck>();
+            SetRef(controller, "cameraPoint", camPoint);
+            SetRef(controller, "exitPoint", exitPoint);
+            Report.AppendLine("+ Kamyonet (kapının önünde): [E] bin, WASD sür, kasaya ürün koy");
+        }
+
+        private static void TruckPart(Transform parent, string name, Vector3 localPos, Vector3 size, Material mat, bool collider)
+        {
+            GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            box.name = name;
+            box.transform.SetParent(parent, false);
+            box.transform.localPosition = localPos;
+            box.transform.localScale = size;
+            box.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            if (!collider) Object.DestroyImmediate(box.GetComponent<Collider>());
+        }
+
+        // ---------------- Bit pazarı ----------------
+
+        // Yolun sonundaki alana 4 satıcı tezgâhı (elektronikçi, giyimci, ev eşyacı, hurdacı). Atölyedeki geçici satıcı masası
+        // buraya taşınır (tasarım: ürün almak için arabayla bit pazarına gidilir).
+        private static void EnsureFleaMarket(Dictionary<string, Material> m)
+        {
+            Transform env = EnsureGroup(EnvGroup);
+            Transform outdoor = env.Find("Dis_Alan");
+            if (outdoor == null || outdoor.Find("Bit_Pazari") != null) return;
+            var market = new GameObject("Bit_Pazari").transform;
+            market.SetParent(outdoor, false);
+            float plazaZ = -RoomDepthM * 0.5f - 7f - RoadLengthM - 10f;
+            market.localPosition = new Vector3(0f, 0f, plazaZ);
+
+            Material red = EnsureMaterial("MAT_Grey_Tente_Kirmizi", new Color(0.75f, 0.25f, 0.2f));
+            Material blue = EnsureMaterial("MAT_Grey_Tente_Mavi", new Color(0.2f, 0.4f, 0.7f));
+            Material green = EnsureMaterial("MAT_Grey_Tente_Yesil", new Color(0.25f, 0.55f, 0.3f));
+            Material yellow = EnsureMaterial("MAT_Grey_Tente_Sari", new Color(0.85f, 0.7f, 0.2f));
+
+            CreateStall(market, "Satici_Elektronikci", new Vector3(10f, 0f, 4f), 0f, m["Mobilya"], blue, ProductCategory.Elektronik, false, 1.15f);
+            CreateStall(market, "Satici_Giyimci", new Vector3(10f, 0f, -5f), 0f, m["Mobilya"], red, ProductCategory.Giyim, false, 1.15f);
+            CreateStall(market, "Satici_EvEsyaci", new Vector3(-10f, 0f, 4f), 180f, m["Mobilya"], green, ProductCategory.EvEsyasi, false, 1.15f);
+            CreateStall(market, "Satici_Hurdaci", new Vector3(-10f, 0f, -5f), 180f, m["Mobilya"], yellow, ProductCategory.Elektronik, true, 0.95f);
+
+            Transform oldVendor = env.Find("Satici");
+            if (oldVendor != null)
+            {
+                Object.DestroyImmediate(oldVendor.gameObject);
+                Report.AppendLine("- Atölyedeki geçici satıcı masası kaldırıldı (bit pazarına taşındı)");
+            }
+            Report.AppendLine("+ Bit pazarı: 4 satıcı tezgâhı (elektronik, giyim, ev eşyası, hurdacı)");
+        }
+
+        // Tente + masa + satıcı yer tutucusu + 4 ürün noktası; VendorStall stoğu kategoriye göre (hurdacı: hepsi, ucuz).
+        private static void CreateStall(Transform parent, string name, Vector3 localPos, float yaw, Material table, Material awning,
+            ProductCategory category, bool anyCategory, float markup)
+        {
+            var root = new GameObject(name).transform;
+            root.SetParent(parent, false);
+            root.localPosition = localPos;
+            root.localRotation = Quaternion.Euler(0f, yaw, 0f);
+
+            const float tableHeight = 0.8f;
+            EnsureBox(root, "Masa", new Vector3(0f, tableHeight * 0.5f, 0f), new Vector3(0.8f, tableHeight, 2.2f), table);
+            EnsureBox(root, "Tente", new Vector3(0.3f, 2.4f, 0f), new Vector3(1.8f, 0.08f, 2.6f), awning);
+            EnsureBox(root, "Direk_1", new Vector3(1.1f, 1.2f, 1.2f), new Vector3(0.06f, 2.4f, 0.06f), table);
+            EnsureBox(root, "Direk_2", new Vector3(1.1f, 1.2f, -1.2f), new Vector3(0.06f, 2.4f, 0.06f), table);
+            EnsureBox(root, "Direk_3", new Vector3(-0.5f, 1.2f, 1.2f), new Vector3(0.06f, 2.4f, 0.06f), table);
+            EnsureBox(root, "Direk_4", new Vector3(-0.5f, 1.2f, -1.2f), new Vector3(0.06f, 2.4f, 0.06f), table);
+
+            GameObject seller = GameObject.CreatePrimitive(PrimitiveType.Capsule); // Satıcı yer tutucusu (karakter playtest'te).
+            seller.name = "Satici_YerTutucu";
+            seller.transform.SetParent(root, false);
+            seller.transform.localPosition = new Vector3(0.9f, 1f, 0f);
+            seller.GetComponent<MeshRenderer>().sharedMaterial = awning;
+
+            var points = new Transform[4];
+            for (int i = 0; i < points.Length; i++)
+            {
+                var point = new GameObject("UrunNoktasi_" + (i + 1)).transform;
+                point.SetParent(root, false);
+                point.localPosition = new Vector3(0f, tableHeight + 0.01f, -0.75f + i * 0.5f);
+                point.localRotation = Quaternion.Euler(0f, -90f, 0f);
+                points[i] = point;
+            }
+
+            var stall = root.gameObject.AddComponent<VendorStall>();
+            var so = new SerializedObject(stall);
+            SerializedProperty pointsProp = so.FindProperty("spawnPoints");
+            pointsProp.arraySize = points.Length;
+            for (int i = 0; i < points.Length; i++) pointsProp.GetArrayElementAtIndex(i).objectReferenceValue = points[i];
+            var stock = new List<ProductData>();
+            foreach (string guid in AssetDatabase.FindAssets("t:ProductData", new[] { Root + "/Data/Products" }))
+            {
+                var data = AssetDatabase.LoadAssetAtPath<ProductData>(AssetDatabase.GUIDToAssetPath(guid));
+                if (data == null || !data.InPlaytest || data.Prefab == null) continue;
+                if (anyCategory || data.Category == category) stock.Add(data);
+            }
+            SerializedProperty stockProp = so.FindProperty("stock");
+            stockProp.arraySize = stock.Count;
+            for (int i = 0; i < stock.Count; i++) stockProp.GetArrayElementAtIndex(i).objectReferenceValue = stock[i];
+            so.FindProperty("markup").floatValue = markup;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // Arayüze telefon ve öğretici görev zinciri ([T] telefon, sol üstte görev).
+        private static void EnsurePhone()
+        {
+            GameObject ui = GameObject.Find(UiName);
+            if (ui == null || ui.transform.Find("Telefon") != null) return;
+            var go = new GameObject("Telefon", typeof(RectTransform));
+            go.transform.SetParent(ui.transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            go.AddComponent<PhoneQuests>();
+            Report.AppendLine("+ Telefon ve öğretici görevler ([T])");
+        }
+
         // ---------------- Para ve satıcı ----------------
 
         private static void EnsureWallet()
@@ -651,6 +869,8 @@ namespace AlmostOriginal.EditorTools
         {
             Transform env = EnsureGroup(EnvGroup);
             if (env.Find("Satici") != null) return;
+            Transform outdoorArea = env.Find("Dis_Alan");
+            if (outdoorArea != null && outdoorArea.Find("Bit_Pazari") != null) return; // Satıcılar bit pazarına taşındı.
 
             var vendor = new GameObject("Satici");
             vendor.transform.SetParent(env, false);

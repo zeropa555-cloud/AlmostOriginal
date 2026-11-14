@@ -191,6 +191,20 @@ namespace AlmostOriginal.Products
             MakeFake(similarity);
         }
 
+        /// <summary>
+        /// Öğretici için: bit pazarında etiketinde açıkça "sahte" yazan ürün (oyuncu sökmeyi öğrensin diye).
+        /// Gerçekten sahte olur ve sonucu kesin bilinir; en az bir detayı kesin sahte çıkar.
+        /// </summary>
+        public void MakeTutorialFake()
+        {
+            condition = ProductCondition.Sahte;
+            fakeQuality = Random.Range(0.3f, 0.5f);
+            damage = 0f;
+            RollTells();
+            _tells[0] = TellResult.Sahte;
+            SetVerdict(AuthenticityVerdict.Sahte, true);
+        }
+
         /// <summary>Sahte yapma mini oyunu bitince çağrılır.</summary>
         public void MakeFake(float quality)
         {
@@ -257,7 +271,7 @@ namespace AlmostOriginal.Products
             if (_certain && _verdict == AuthenticityVerdict.Orijinal) return shown + " · orijinal";
             if (_verdict == AuthenticityVerdict.Orijinal)
                 return shown + " · %" + (100 - OriginalChancePct) + " sahte · %" + OriginalChancePct + " orijinal";
-            return NeedsInspection ? shown + " · ?" : shown;
+            return NeedsInspection ? shown + " · belirsiz" : shown; // Belirsiz: orijinal de olabilir sahte de; yoklamak lazım.
         }
 
         private int QualityPct => Mathf.RoundToInt(fakeQuality * 100f);

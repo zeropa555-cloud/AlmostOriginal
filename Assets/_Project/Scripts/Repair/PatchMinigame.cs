@@ -303,8 +303,8 @@ namespace AlmostOriginal.Repair
             rt.anchorMin = new Vector2(1f, 0f);
             rt.anchorMax = new Vector2(1f, 1f);
             rt.pivot = new Vector2(1f, 0.5f);
-            rt.sizeDelta = new Vector2(640f, -120f);
-            rt.anchoredPosition = new Vector2(-30f, 0f);
+            rt.sizeDelta = new Vector2(640f, -170f);
+            rt.anchoredPosition = new Vector2(-30f, -45f); // Üstteki para/şüphe göstergesinin altında başlasın.
 
             _title = ProtoUi.Label(_panel.transform, 24, FontStyle.Bold, TextAnchor.UpperLeft);
             ProtoUi.Anchor(_title.rectTransform, 0f, 1f, 1f, 1f, 22f, -56f, -22f, -16f);
