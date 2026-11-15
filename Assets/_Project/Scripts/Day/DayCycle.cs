@@ -84,6 +84,8 @@ namespace AlmostOriginal.Day
         private Text _summaryText;
 
         public int Day => _day;
+        /// <summary>Oyun saati (ör. 14.5 = 14:30; gece yarısından sonra 24 üstü).</summary>
+        public float Hour => startHour + _minutes / 60f;
         public bool SummaryOpen => _summary != null && _summary.activeSelf;
 
         private float DayLengthMinutes => (closeHour - startHour) * 60f;

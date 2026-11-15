@@ -8,9 +8,9 @@ namespace AlmostOriginal.Day
     /// </summary>
     public static class DayStats
     {
-        public enum Kind { Satildi, TamirEdildi, CakmaUretildi, Sokuldu, Yoklandi, SatinAlindi, SahteAlindi }
+        public enum Kind { Satildi, TamirEdildi, CakmaUretildi, Sokuldu, Yoklandi, SatinAlindi, SahteAlindi, DukkandaSatildi }
 
-        private const int KindCount = 7;
+        private const int KindCount = 8;
         private static readonly int[] Counts = new int[KindCount];
         private static readonly int[] Totals = new int[KindCount]; // Oyun boyunca (görevler için; gün geçince sıfırlanmaz).
 
@@ -23,6 +23,9 @@ namespace AlmostOriginal.Day
             Reset();
             for (int i = 0; i < Totals.Length; i++) Totals[i] = 0;
         }
+
+        /// <summary>Ana menüden yeni oyun: oyun boyu toplamlar da sıfırlanır.</summary>
+        public static void ResetForNewGame() => ResetStatics();
 
         public static void Record(Kind kind)
         {

@@ -49,6 +49,8 @@ namespace AlmostOriginal.Day
                 "Bozuk bir ürünü tamir et  (tamir tezgâhı + F)", _ => DayStats.Total(DayStats.Kind.TamirEdildi) > 0),
             new Step("Eline sağlık! Şimdi sat: ürünü rafa koy (raf bizim depomuz), sonra köşedeki bilgisayardan ilana koy, alıcıyla pazarlık et.",
                 "Ürünü rafa koy, online ilandan sat  (bilgisayar + E)", _ => DayStats.Total(DayStats.Kind.Satildi) > 0),
+            new Step("Bir de dükkânımız var! Kapının yanındaki vitrine bir ürün koy, kasadan fiyatını ayarla. Mahalleden müşteri gelir; fiyat uygunsa alır, pahalıysa söylenip gider.",
+                "Vitrine ürün koy, dükkânda müşteriye sat  (kasa + E: fiyat)", _ => DayStats.Total(DayStats.Kind.DukkandaSatildi) > 0),
             new Step("İlk paran hayırlı olsun! Mal lazım: kapının önündeki kamyonetle yolun sonundaki bit pazarına git. Etikette 'belirsiz' yazan mal orijinal de olabilir sahte de, dikkat et! Almadan önce F ile yokla, sonra birini al.",
                 "Bit pazarından 'belirsiz' bir ürün al  (yokla F, al E)",
                 _ => DayStats.Total(DayStats.Kind.SatinAlindi) > 0),
@@ -82,7 +84,7 @@ namespace AlmostOriginal.Day
         private bool _hiddenByScreen;
         private bool _repairHintGiven;
         private const int RepairStep = 2; // Bir mini oyun/ekran açılınca telefon geçici gizlenir, kapanınca geri gelir.
-        private const int MarketStep = 4; // Bu mesaj gelince bit pazarına etiketinde "sahte" yazan bir ürün konur.
+        private const int MarketStep = 5; // Bu mesaj gelince bit pazarına etiketinde "sahte" yazan bir ürün konur.
 
         private void Awake()
         {

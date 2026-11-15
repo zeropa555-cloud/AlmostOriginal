@@ -57,6 +57,9 @@ namespace AlmostOriginal.Products
             Changed = null;
         }
 
+        /// <summary>Ana menüden yeni oyun: stok boşalır.</summary>
+        public static void ResetForNewGame() => ResetStatics();
+
         public static int Count(ProductData product, string partName, bool fake) =>
             Counts.TryGetValue(new Key(product, partName, fake), out int n) ? n : 0;
 

@@ -23,6 +23,9 @@ namespace AlmostOriginal.Products
             Registered = null;
         } // "Domain reload" kapalıysa eski oyundan kalanları temizle.
 
+        /// <summary>Ana menüden yeni oyun (sahne yeniden yüklenmeden önce).</summary>
+        public static void ResetForNewGame() => ResetOnPlay();
+
         internal static void Register(ProductInstance product)
         {
             if (product == null || Products.Contains(product)) return;

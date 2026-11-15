@@ -400,7 +400,7 @@ namespace AlmostOriginal.Vehicle
             Mouse mouse = Mouse.current;
             if (mouse != null)
             {
-                Vector2 delta = mouse.delta.ReadValue() * mouseSensitivity;
+                Vector2 delta = mouse.delta.ReadValue() * (mouseSensitivity * AlmostOriginal.Menu.GameSettings.MouseScale);
                 if (delta.sqrMagnitude > 0.0001f)
                 {
                     _camYaw += delta.x;

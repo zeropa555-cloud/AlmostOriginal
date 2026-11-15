@@ -279,6 +279,13 @@ namespace AlmostOriginal.Products
         // originalPct = orijinale benzerlik / orijinal olma tahmini; kalan sahtelik.
         private static string SplitPct(int originalPct) => "%" + (100 - originalPct) + " · %" + originalPct + " orijinal";
 
+        /// <summary>Görünen adı değiştir (ör. kutudan çıkan "Kayısı Fon 18 Pro (eSIM)").</summary>
+        public void SetCustomName(string newName)
+        {
+            customName = newName ?? "";
+            RefreshLabel();
+        }
+
         private void RefreshLabel()
         {
             if (_pickup == null || data == null) return;

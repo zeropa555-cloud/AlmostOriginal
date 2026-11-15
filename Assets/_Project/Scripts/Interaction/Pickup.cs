@@ -108,9 +108,12 @@ namespace AlmostOriginal.Interaction
         }
 
         // Kamera Update'te döndükten sonra çalışır; eşya kamerayla aynı karede hareket eder.
+        /// <summary>İnceleme ekranı eşyayı kendisi tutarken ele bağlı kalmasın.</summary>
+        public bool SuspendFollow { get; set; }
+
         private void LateUpdate()
         {
-            if (_holder != null) FollowHand();
+            if (_holder != null && !SuspendFollow) FollowHand();
         }
 
         private void FollowHand()

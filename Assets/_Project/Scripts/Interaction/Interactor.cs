@@ -17,8 +17,8 @@ namespace AlmostOriginal.Interaction
         [Tooltip("Tam isabet olmazsa bu yarıçapta yakındaki eşya da sayılır (ince eşyalar için).")]
         [SerializeField] private float aimAssistRadiusM = 0.12f;
 
-        private const string DropPrompt = "[E]  Bırak";
-        private const string PlacePrompt = "[E]  Yerleştir     [R]  Döndür";
+        private const string DropPrompt = "[E]  Bırak     [Q]  İncele";
+        private const string PlacePrompt = "[E]  Yerleştir     [R]  Döndür     [Q]  İncele";
 
         private Collider _lastCollider;
         private IInteractable _cachedForLast;
@@ -65,8 +65,23 @@ namespace AlmostOriginal.Interaction
 
             if (Held != null)
             {
+                if (keyboard != null && keyboard.qKey.wasPressedThisFrame && locked)
+                {
+                    _placement.End(); // Hayalet önizleme inceleme sırasında görünmesin.
+                    ShowPrompt(null);
+                    ItemInspect.Get().Begin(Held, this);
+                    return;
+                }
+                IHeldUse use = FindHeldUse();
+                if (use != null && secondaryPressed)
+                {
+                    _placement.End();
+                    ShowPrompt(null);
+                    use.UseWithHeld(this);
+                    return;
+                }
                 bool canPlace = _placement.UpdatePreview(viewCamera, keyboard, Mouse.current);
-                ShowPrompt(canPlace ? PlacePrompt : DropPrompt);
+                ShowPrompt(Compose(canPlace ? PlacePrompt : DropPrompt, use != null ? use.HeldPrompt : _heldBlocked, null));
                 if (!pressed) return;
                 if (canPlace) _placement.Place();
                 else Held.Drop();
@@ -114,6 +129,40 @@ namespace AlmostOriginal.Interaction
 
         /// <summary>Mini oyun gibi tam ekran işlerde yazıyı gizler.</summary>
         public void ClearPrompt() => ShowPrompt(null);
+
+        /// <summary>İnceleme ekranından dönünce: yerleştirme önizlemesini yeniden kur.</summary>
+        public void ResumeHolding()
+        {
+            if (Held != null && _placement != null) _placement.Begin(Held, PlayerCollider);
+        }
+
+        private readonly RaycastHit[] _heldHits = new RaycastHit[8];
+        private string _heldBlocked;
+
+        // El doluyken bakılan nesnede elindekiyle yapılabilecek iş var mı (ör. kutuya geri koy).
+        // Işın önündeki her şeye bakar (kapak, masa, başka eşya araya girse de kutu bulunur). Karede 1 RaycastNonAlloc, N ≤ 8.
+        private IHeldUse FindHeldUse()
+        {
+            _heldBlocked = null;
+            Transform cam = viewCamera.transform;
+            int n = Physics.RaycastNonAlloc(cam.position, cam.forward, _heldHits, reachM,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            IHeldUse best = null; float bestD = float.MaxValue;
+            string blocked = null; float blockedD = float.MaxValue;
+            for (int i = 0; i < n; i++)
+            {
+                Collider c = _heldHits[i].collider;
+                if (c == null) continue;
+                if (Held != null && c.transform.IsChildOf(Held.transform)) continue;
+                IHeldUse use = c.GetComponentInParent<IHeldUse>();
+                if (use == null) continue;
+                float d = _heldHits[i].distance;
+                if (use.CanUseWithHeld(this)) { if (d < bestD) { bestD = d; best = use; } }
+                else if (d < blockedD) { string r = use.HeldBlockedReason(this); if (r != null) { blockedD = d; blocked = r; } }
+            }
+            if (best == null) _heldBlocked = blocked;
+            return best;
+        }
 
         private void FindTarget()
         {

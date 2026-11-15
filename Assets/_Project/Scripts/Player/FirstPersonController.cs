@@ -107,8 +107,9 @@ namespace AlmostOriginal.Player
 
         private void Look(Vector2 mouseDeltaPx)
         {
-            float yawDeg = mouseDeltaPx.x * lookSensitivityDegPerPixel;
-            _pitchDeg = Mathf.Clamp(_pitchDeg - mouseDeltaPx.y * lookSensitivityDegPerPixel, -maxPitchDeg, maxPitchDeg);
+            float sensitivity = lookSensitivityDegPerPixel * AlmostOriginal.Menu.GameSettings.MouseScale; // Ayarlar menüsü.
+            float yawDeg = mouseDeltaPx.x * sensitivity;
+            _pitchDeg = Mathf.Clamp(_pitchDeg - mouseDeltaPx.y * sensitivity, -maxPitchDeg, maxPitchDeg);
             transform.Rotate(0f, yawDeg, 0f, Space.Self);
             if (cameraRoot != null)
             {

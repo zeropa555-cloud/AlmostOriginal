@@ -6,9 +6,11 @@ using AlmostOriginal.Economy;
 using AlmostOriginal.Interaction;
 using AlmostOriginal.Inventory;
 using AlmostOriginal.Market;
+using AlmostOriginal.Menu;
 using AlmostOriginal.Player;
 using AlmostOriginal.Products;
 using AlmostOriginal.Repair;
+using AlmostOriginal.Shop;
 using AlmostOriginal.Vehicle;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -93,6 +95,8 @@ namespace AlmostOriginal.EditorTools
             EnsureReputation();
             EnsureDay(mats);
             EnsurePhone();
+            EnsureMenu();
+            EnsureShop(mats);
             EnsureOutdoor(mats);
             EnsureTruck();
             EnsureFleaMarket(mats);
@@ -105,6 +109,7 @@ namespace AlmostOriginal.EditorTools
                 CreateTestItems(mats);
             }
             PlaceNewPrefabs(ItemPrefabsDir, ItemsGroup, isItem: true);
+            HideUndesignedItems();
             PlaceNewPrefabs(PropPrefabsDir, PropsGroup, isItem: false);
 
             EnsureInBuildSettings();
@@ -115,6 +120,49 @@ namespace AlmostOriginal.EditorTools
             string summary = Report.Length == 0 ? "Her şey zaten yerinde, yeni bir şey eklenmedi." : Report.ToString();
             Debug.Log("[SceneBuilder] Bitti.\n" + summary);
             EditorUtility.DisplayDialog("Almost Original", summary, "Tamam");
+        }
+
+        // Tasarım denerken gri kutu ürünleri (ProductInstance olan, URN_ ile başlayan eşyalar) gizle / geri göster.
+        // Silmek yerine kapatır: "Sahneyi Kur" bunları yeniden eklemez, öğretici için tekrar açılabilir.
+        [MenuItem("Almost Original/Gri Kutu Eşyaları Gizle - Göster", priority = 30)]
+        public static void ToggleGreyboxItems()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                EditorUtility.DisplayDialog("Almost Original", "Önce Play'den çık.", "Tamam");
+                return;
+            }
+            GameObject group = GameObject.Find(ItemsGroup);
+            if (group == null)
+            {
+                EditorUtility.DisplayDialog("Almost Original", "Sahnede '" + ItemsGroup + "' grubu yok.", "Tamam");
+                return;
+            }
+            var targets = new List<GameObject>();
+            foreach (Transform child in group.transform)
+            {
+                if (child.GetComponent<ProductInstance>() != null || child.name.StartsWith("URN_")) targets.Add(child.gameObject);
+            }
+            if (targets.Count == 0)
+            {
+                EditorUtility.DisplayDialog("Almost Original", "Gizlenecek gri kutu ürün bulunamadı.", "Tamam");
+                return;
+            }
+            bool anyActive = false;
+            foreach (GameObject go in targets) if (go.activeSelf) { anyActive = true; break; }
+            foreach (GameObject go in targets)
+            {
+                Undo.RecordObject(go, "Gri kutu eşyaları");
+                go.SetActive(!anyActive);
+            }
+            Scene scene = SceneManager.GetActiveScene();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            string msg = anyActive
+                ? targets.Count + " gri kutu ürün gizlendi. Sadece tasarlanan eşyalar görünüyor.\nNot: öğretici (tamir, satış) bu ürünlere bağlı; oyun testi için tekrar göster."
+                : targets.Count + " gri kutu ürün tekrar gösterildi.";
+            Debug.Log("[SceneBuilder] " + msg);
+            EditorUtility.DisplayDialog("Almost Original", msg, "Tamam");
         }
 
         [MenuItem("Almost Original/Klasörleri Göster", priority = 20)]
@@ -837,6 +885,67 @@ namespace AlmostOriginal.EditorTools
             Report.AppendLine("+ Telefon ve öğretici görevler ([T])");
         }
 
+        // Dükkân satışı: kapının yanında vitrin (müşteri buradakini alır) ve kasa ([E] fiyatlar). Yerlerini elle taşıyabilirsin.
+        private static void EnsureShop(Dictionary<string, Material> m)
+        {
+            Transform env = EnsureGroup(EnvGroup);
+            if (env.Find("Vitrin") == null)
+            {
+                Material glass = EnsureMaterial("MAT_Grey_Vitrin", new Color(0.85f, 0.75f, 0.45f));
+                var vitrin = new GameObject("Vitrin");
+                vitrin.transform.SetParent(env, false);
+                vitrin.transform.localPosition = new Vector3(RoomWidthM * 0.5f - 1.1f, 0f, -RoomDepthM * 0.5f + 2.5f);
+                const float h = 0.85f;
+                EnsureBox(vitrin.transform, "Masa", new Vector3(0f, h * 0.5f, 0f), new Vector3(0.8f, h, 2.2f), m["Mobilya"]);
+                EnsureBox(vitrin.transform, "Tabela", new Vector3(0.38f, 1.6f, 0f), new Vector3(0.04f, 0.35f, 1.2f), glass);
+                var zoneGo = new GameObject("VitrinAlani");
+                zoneGo.transform.SetParent(vitrin.transform, false);
+                zoneGo.transform.localPosition = new Vector3(0f, h + 0.35f, 0f);
+                var box = zoneGo.AddComponent<BoxCollider>();
+                box.isTrigger = true;
+                box.size = new Vector3(0.8f, 0.7f, 2.2f);
+                zoneGo.AddComponent<ShopDisplayZone>();
+                Report.AppendLine("+ Dükkân vitrini (kapının yanında; müşteri buradakini alır)");
+            }
+            if (env.Find("Kasa") == null)
+            {
+                var kasa = new GameObject("Kasa");
+                kasa.transform.SetParent(env, false);
+                kasa.transform.localPosition = new Vector3(2.6f, 0f, -RoomDepthM * 0.5f + 2f);
+                EnsureBox(kasa.transform, "Tezgah", new Vector3(0f, 0.5f, 0f), new Vector3(1.2f, 1f, 0.6f), m["Mobilya"]);
+                EnsureBox(kasa.transform, "Yazarkasa", new Vector3(0f, 1.1f, 0f), new Vector3(0.35f, 0.2f, 0.3f), EnsureMaterial("MAT_Grey_Ekran", new Color(0.12f, 0.13f, 0.15f)));
+                kasa.AddComponent<ShopRegister>();
+                Report.AppendLine("+ Kasa ([E] vitrin fiyatları)");
+            }
+
+            GameObject ui = GameObject.Find(UiName);
+            if (ui == null || ui.transform.Find("Dukkan") != null) return;
+            var go = new GameObject("Dukkan", typeof(RectTransform));
+            go.transform.SetParent(ui.transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            go.AddComponent<ShopFront>();
+            Report.AppendLine("+ Dükkân müşterileri (vitrinden alır)");
+        }
+
+        private static void EnsureMenu()
+        {
+            GameObject ui = GameObject.Find(UiName);
+            if (ui == null || ui.transform.Find("Menu") != null) return;
+            var go = new GameObject("Menu", typeof(RectTransform));
+            go.transform.SetParent(ui.transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            go.AddComponent<GameMenu>();
+            Report.AppendLine("+ Ana menü, duraklatma ([Esc]) ve ayarlar");
+        }
+
         // ---------------- Para ve satıcı ----------------
 
         private static void EnsureWallet()
@@ -1117,12 +1226,44 @@ namespace AlmostOriginal.EditorTools
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
                 if (prefab == null || placed.Contains(prefab)) continue;
+                if (isItem && !IsDesigned(prefab)) continue; // Tasarımı (gerçek modeli) olmayan gri kutu ürün sahneye gelmez.
 
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, group);
                 instance.transform.position = isItem ? ItemSlot(slot) : PropSlot(slot);
                 slot++;
                 Report.AppendLine("+ Sahneye eklendi: " + prefab.name);
             }
+        }
+
+        // Gri kutu ürünlerde "Gorsel (gecici)" parçası var; gerçek model gelince bu parça değişir ve ürün "tasarlanmış" sayılır.
+        private const string TempVisualName = "Gorsel (gecici)";
+
+        private static bool IsDesigned(GameObject go) => FindDeepChild(go.transform, TempVisualName) == null;
+
+        private static Transform FindDeepChild(Transform root, string name)
+        {
+            if (root.name == name) return root;
+            foreach (Transform c in root)
+            {
+                Transform f = FindDeepChild(c, name);
+                if (f != null) return f;
+            }
+            return null;
+        }
+
+        // Sahnede zaten duran gri kutu ürünler gizlenir (silinmez); tasarımı gelen ürün kendiliğinden görünür kalır.
+        private static void HideUndesignedItems()
+        {
+            GameObject group = GameObject.Find(ItemsGroup);
+            if (group == null) return;
+            int hidden = 0;
+            foreach (Transform child in group.transform)
+            {
+                if (!child.gameObject.activeSelf || IsDesigned(child.gameObject)) continue;
+                child.gameObject.SetActive(false);
+                hidden++;
+            }
+            if (hidden > 0) Report.AppendLine("- Tasarımı olmayan " + hidden + " gri kutu ürün gizlendi (oyun testi için: Gri Kutu Eşyaları Gizle - Göster)");
         }
 
         // Eşyalar tezgâhın üstüne sıra sıra; dolunca bir sıra arkaya.
