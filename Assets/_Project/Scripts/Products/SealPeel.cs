@@ -5,17 +5,15 @@ namespace AlmostOriginal.Products
 {
     /// <summary>
     /// Mühür bandını gerçekten soyar: bant mesh'i boyuna ince dilimlere bölünür, sürükledikçe uçtan başlayıp
-    /// kıvrılarak kalkar (yapıştığı yer menteşe gibi ilerler). Arka yüzü beyaz (yapışkan taraf) görünür.
+    /// kıvrılarak kalkar ve kısalmadan kendi üstüne katlanır (yapıştığı yer menteşe gibi ilerler); kopunca bandın tamamı atılır. Arka yüzü beyaz (yapışkan taraf) görünür.
     /// Mesh'i Blender'daki şerit şeklinden kendisi çıkarır (her "basamak" 2 köşe: sol-sağ). Şekil uymazsa Ready=false.
     /// İlerleme bileşende kalır: yarıda bırakırsan bant yarı soyulmuş kalır.
     /// </summary>
     public sealed class SealPeel : MonoBehaviour
     {
         private int Steps = 32;                  // Boyuna dilim sayısı (uzun bantta ~4 mm'de bir, en fazla 128).
-        private const float FoldDeg = 160f;      // Soyulan kısım geriye ne kadar katlanır.
-        private const float BendFrac = 0.22f;    // Kıvrımın uzunluğu (bant boyunun oranı).
-        private const float LiftFrac = 0.004f;   // Yüzeyden hafif kalkma.
-        private const float MaxFlapM = 0.025f;   // Görünen soyulmuş dil en fazla bu uzunlukta; gerisi koparılmış sayılır (uzun bantta havada plaka kalmasın).
+        private const float FoldRadiusM = 0.0016f; // Geri katlanan bandın kıvrım yarıçapı (üstte ~3 mm yukarıda durur).
+        private const float LiftFrac = 0.004f;     // Yüzeyden hafif kalkma.
 
         public bool Ready { get; private set; }
         public float Progress { get; private set; }
@@ -256,7 +254,7 @@ namespace AlmostOriginal.Products
             Sample(_c, hingeA, out Vector3 h);
             Sample(_t, hingeA, out Vector3 th); th.Normalize();
             Sample(_n, hingeA, out Vector3 nh); nh.Normalize();
-            float bend = Mathf.Min(BendFrac * _len, 0.012f), lift = Mathf.Min(LiftFrac * _len, 0.0003f); // Uzun bantta kıvrım aynı boyda kalsın.
+            float lift = Mathf.Min(LiftFrac * _len, 0.0003f);
             Vector3 half = _w * 0.5f;
 
             // Yapışık kısım olduğu yerde.
@@ -267,16 +265,30 @@ namespace AlmostOriginal.Products
                 if (firstStuck == s) firstStuck = i;
                 Put(i, _c[i], _n[i]);
             }
-            // Soyulan kısım: menteşeden geriye, kıvrılarak (açı uzaklıkla artar).
-            Vector3 p = h; float dPrev = 0f;
+            // Soyulan kısım kısalmaz: menteşede yarım tur kıvrılıp yapışık kısmın üstüne geri katlanır
+            // (yapışkan beyaz yüz dışa döner) ve bandın yolunu izler; uç geçilince düz devam eder.
+            float r = FoldRadiusM, curl = Mathf.PI * r;
             for (int i = firstStuck - 1; i >= 0; i--)
             {
-                float d = Mathf.Min(hingeA - _a[i], MaxFlapM); // Dilden uzak kısım dilin ucunda toplanır (görünmez).
-                float phi = FoldDeg * Mathf.Deg2Rad * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((dPrev + d) * 0.5f / bend));
-                Vector3 dir = Mathf.Cos(phi) * -th + Mathf.Sin(phi) * nh;
-                p += dir * (d - dPrev);
-                dPrev = d;
-                Put(i, p + nh * lift, Mathf.Cos(phi) * nh + Mathf.Sin(phi) * th);
+                float d = hingeA - _a[i];
+                if (d <= curl)
+                {
+                    float th0 = d / r;
+                    Vector3 pc = h - th * (r * Mathf.Sin(th0)) + nh * (r * (1f - Mathf.Cos(th0)));
+                    Put(i, pc + nh * lift, nh * Mathf.Cos(th0) + th * Mathf.Sin(th0));
+                }
+                else
+                {
+                    PathAt(hingeA + d - curl, out Vector3 pc, out Vector3 pn);
+                    Put(i, pc + pn * (2f * r + lift), -pn);
+                }
+            }
+
+            // Bandın yolu (yay uzunluğu b); bandın ucundan sonrası son teğet boyunca düz.
+            void PathAt(float arc, out Vector3 pos, out Vector3 nrm)
+            {
+                if (arc <= _len) { Sample(_c, arc, out pos); Sample(_n, arc, out nrm); nrm.Normalize(); return; }
+                pos = _c[s - 1] + _t[s - 1] * (arc - _len); nrm = _n[s - 1];
             }
 
             void Put(int i, Vector3 c, Vector3 n)

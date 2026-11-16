@@ -18,7 +18,7 @@ namespace AlmostOriginal.Products
         private const string SealPrefix = "SM_Muhur";
 
         [SerializeField] private string productName = "";
-        [SerializeField] private float animSeconds = 0.5f;
+        [SerializeField] private float animSeconds = 0.9f;
         [SerializeField] private float liftHeightM = 0.06f;
         [SerializeField] private float sideGapM = 0.015f;
 
@@ -28,6 +28,11 @@ namespace AlmostOriginal.Products
             { "KayisiFon18Pro", "Kayısı Fon 18 Pro" },
             { "KayisiTablaAir", "Kayısı Tabla Air" },
             { "KayisiSaat9", "Kayısı Saat 9" },
+            { "SamsaraNebulaSaat", "Samsara Nebula Saat" },
+            { "KayisiDefterAir", "Kayısı Defter Air" },
+            { "KayisiCekirdek", "Kayısı Çekirdek" },
+            { "SoyoOyunDuragi5", "Soyo Oyun Durağı 5" },
+            { "BoskoProMatkap", "Bosko Pro 18V Matkap" },
         };
 
         // Model adı → kutudan çıkan ürünün verisinde (kimlik ya da prefab adı) geçen kelime.
@@ -35,7 +40,12 @@ namespace AlmostOriginal.Products
         {
             { "KayisiFon18Pro", "telefon" },
             { "KayisiTablaAir", "tablet" },
-            { "KayisiSaat9", "akilli_saat" },
+            { "KayisiSaat9", "kayisi_saat" },   // ürün kaydı yok: kutudaki modelden çıkar
+            { "SamsaraNebulaSaat", "akilli_saat" },
+            { "KayisiDefterAir", "laptop" },
+            { "KayisiCekirdek", "kulaklik" },
+            { "SoyoOyunDuragi5", "konsol" },
+            { "BoskoProMatkap", "matkap" },
         };
 
         [Tooltip("Kutudan çıkan ürünün ProductData kimliğinde ya da prefab adında geçen kelime.")]
@@ -47,6 +57,11 @@ namespace AlmostOriginal.Products
             "SM_Cerceve", "SM_Tuslar", "SM_ArkaKapak", "SM_Kamera", "SM_Ekran", "SM_EkranDetay", "SM_SimTepsisi",
             "SM_Tab_Cerceve", "SM_Tab_Tuslar", "SM_Tab_ArkaKapak", "SM_Tab_Kamera", "SM_Tab_Ekran", "SM_Tab_EkranDetay",
             "SM_Saat_Kasa", "SM_Saat_Ekran", "SM_Saat_Tuslar", "SM_Saat_Sensor", "SM_Saat_Kayis",
+            "SM_Sam_Kasa", "SM_Sam_Cerceve", "SM_Sam_Ekran", "SM_Sam_Tuslar", "SM_Sam_Sensor", "SM_Sam_Kayis",
+            "SM_Def_Govde", "SM_Def_Tuslar", "SM_Def_Kapak", "SM_Def_Ekran",
+            "SM_Cek_Kasa", "SM_Cek_Kapak", "SM_Cek_Kulaklik_Sol", "SM_Cek_Kulaklik_Sag",
+            "SM_Soyo_Govde", "SM_Soyo_Cati",
+            "SM_Bosko_Matkap",
         };
 
         // Kutudaki ayrı aksesuarlar: model adı → oyunda görünen ad. Üründen ayrı çıkar, ayrı geri konur.
@@ -54,6 +69,15 @@ namespace AlmostOriginal.Products
         {
             { "SM_Kalem", "Kayısı Kalem" },
             { "SM_Sarj", "Kayısı Saat Şarj Kablosu" },
+            { "SM_SarjDisk", "Samsara Şarj Diski" },
+            { "SM_Defter_Sarj", "Kayısı USB-C Şarj Aleti" },
+            { "SM_Defter_Kablo", "Kayısı USB-C Kablo" },
+            { "SM_Cek_Kablo", "Kayısı Çekirdek USB-C Kablo" },
+            { "SM_Soyo_Kol", "Soyo Kablosuz Kol" },
+            { "SM_Soyo_HDMI", "Soyo HDMI Kablo" },
+            { "SM_Soyo_Guc", "Soyo Güç Kablosu" },
+            { "SM_Bosko_Batarya", "Bosko Pro 18V Batarya" },
+            { "SM_Bosko_Sarj", "Bosko Pro Şarj Aleti" },
         };
 
         private sealed class Accessory
@@ -67,13 +91,20 @@ namespace AlmostOriginal.Products
 
         private Pickup _pickup;
         private Transform _lid;
+        // İki kapaklı çanta (matkap seti gibi): ikinci kapak + iki menteşe işareti. Kapaklar kitap gibi yanlara 180° açılır.
+        public const string Lid2Name = "SM_Kutu_Kapak2";
+        private Transform _lid2;
+        private bool _hinged;
+        private Vector3 _hinge1, _hinge2, _axis1, _axis2, _closedPos2;
+        private Quaternion _closedRot2;
+        private float _sign1, _sign2;
         private readonly List<GameObject> _content = new List<GameObject>(8);
         private readonly List<Renderer> _contentRenderers = new List<Renderer>(8);
         private GameObject _stored; // Kutuya geri konan eşyanın kendisi (kapalı tutulur, çıkarınca aynısı gelir).
         private readonly List<Accessory> _accessories = new List<Accessory>(2);
         private readonly List<Renderer> _presentRenderers = new List<Renderer>(16);
         private readonly List<Renderer> _seals = new List<Renderer>(2);
-        private Vector3 _closedPos, _openPos, _pivotLocal, _openAxisLocal;
+        private Vector3 _closedPos, _pivotLocal, _openAxisLocal, _liftLocal, _slideLocal;
         private Quaternion _closedRot;
         private float _t;      // 0 = kapalı, 1 = açık
         private int _dir;      // +1 açılıyor, -1 kapanıyor, 0 duruyor
@@ -83,6 +114,18 @@ namespace AlmostOriginal.Products
         public bool Animating => _dir != 0;
         public Pickup Pickup => _pickup;
         public Transform Lid => _lid;
+
+        // Kapağın bütün parçaları (iki kapaklı çantada iki tane): sürükleme, parlatma ve tepsi kontrolü için.
+        public IEnumerable<Renderer> LidRenderers
+        {
+            get
+            {
+                if (_lid != null && _lid.TryGetComponent(out Renderer a)) yield return a;
+                if (_lid2 != null && _lid2.TryGetComponent(out Renderer b)) yield return b;
+            }
+        }
+
+        public bool IsLidRenderer(Renderer r) => r != null && (r.transform == _lid || (_lid2 != null && r.transform == _lid2));
         public IReadOnlyList<Renderer> Seals => _seals;
         public string ProductName => productName;
         /// <summary>Kutunun içinde ürün modeli var mı (boş kutu modeli değil).</summary>
@@ -157,7 +200,10 @@ namespace AlmostOriginal.Products
             if (string.IsNullOrEmpty(contentProductKey) && ContentKeys.TryGetValue(ModelKey(), out string ck)) contentProductKey = ck;
             if (string.IsNullOrEmpty(productName)) productName = GuessName();
             ComputeAxes();
-            ComputeLidPoses();
+            _lid2 = FindDeep(transform, Lid2Name);
+            Transform m1 = FindDeep(transform, "Kapak_Mentese"), m2 = FindDeep(transform, "Kapak2_Mentese");
+            if (m1 != null) SetupHinged(m1, m2);
+            else ComputeLidPoses();
             RefreshName();
         }
 
@@ -214,20 +260,44 @@ namespace AlmostOriginal.Products
             return raw.Contains("_eSIM") ? name + " (eSIM)" : name;
         }
 
-        // Kutunun yerel eksenleri: ön yüz = şu an dünya yukarısına bakan yön; görsel yukarısı = ön mühürden arka mühüre.
+        // Parçanın mesh sınırları, verilen dönüşümün yerel uzayında (dünya eksenli AABB değil: kutu yan yatmışsa da doğru).
+        private static bool LocalBounds(Transform space, Transform part, out Bounds b)
+        {
+            b = default; bool any = false;
+            foreach (MeshFilter mf in part.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null) continue;
+                Bounds mb = mf.sharedMesh.bounds; Vector3 c = mb.center, e = mb.extents;
+                for (int i = 0; i < 8; i++)
+                {
+                    Vector3 corner = c + new Vector3((i & 1) == 0 ? -e.x : e.x, (i & 2) == 0 ? -e.y : e.y, (i & 4) == 0 ? -e.z : e.z);
+                    Vector3 q = space.InverseTransformPoint(mf.transform.TransformPoint(corner));
+                    if (!any) { b = new Bounds(q, Vector3.zero); any = true; } else b.Encapsulate(q);
+                }
+            }
+            return any;
+        }
+
+        // Kutunun yerel eksenleri modelden çıkar (dünyanın yukarısından değil): kutu yan yatık, ters ya da elde
+        // dönmüş olsa da ön yüz = tabandan kapağa doğru, tabanın en ince ekseni.
         private void ComputeAxes()
         {
-            Bounds all = new Bounds(transform.position, Vector3.zero);
-            bool first = true;
-            foreach (Renderer r in GetComponentsInChildren<Renderer>())
+            CenterLocal = LocalBounds(transform, transform, out Bounds all) ? all.center : Vector3.zero;
+            Vector3 front = Vector3.zero;
+            Transform taban = FindDeep(transform, "SM_Kutu_Taban");
+            if (taban != null && LocalBounds(transform, taban, out Bounds tb) && LocalBounds(transform, _lid, out Bounds lb))
             {
-                if (first) { all = r.bounds; first = false; } else all.Encapsulate(r.bounds);
+                Vector3 sz = tb.size;
+                int ax = sz.x <= sz.y && sz.x <= sz.z ? 0 : sz.y <= sz.z ? 1 : 2;
+                float sgn = lb.center[ax] - tb.center[ax];
+                front[ax] = sgn >= 0f ? 1f : -1f;
             }
-            CenterLocal = transform.InverseTransformPoint(all.center);
-            Vector3 up = transform.InverseTransformDirection(Vector3.up);
-            int ua = Largest(up);
-            Vector3 front = Vector3.zero; front[ua] = Mathf.Sign(up[ua]);
-            FrontLocal = front; // Kutu masada hafif eğik dursa bile tam eksen.
+            else
+            {
+                Vector3 up = transform.InverseTransformDirection(Vector3.up);
+                int ua = Largest(up); front[ua] = Mathf.Sign(up[ua]);
+            }
+            FrontLocal = front;
             Renderer onSeal = null, backSeal = null;
             foreach (Renderer s in _seals)
             {
@@ -255,27 +325,58 @@ namespace AlmostOriginal.Products
             }
         }
 
-        // Açık poz: kapak kendi merkezinden geçen uzun eksen etrafında 180° döner, kutunun yanına kayar.
+        // Açılış, gerçek kutu gibi: kapak önce dümdüz yukarı kalkar (kutudan tamamen çıkar), yana kayar,
+        // havada kendi uzun ekseni etrafında ters döner, sonra kutunun yanına iner. Hiçbir an kutunun içinden geçmez.
         private void ComputeLidPoses()
         {
             Transform parent = _lid.parent;
             _closedPos = _lid.localPosition;
             _closedRot = _lid.localRotation;
-            Renderer r = _lid.GetComponent<Renderer>();
-            Bounds wb = r != null ? r.bounds : new Bounds(_lid.position, Vector3.one * 0.05f);
-            Vector3 centerLocal = parent.InverseTransformPoint(wb.center);
-            Vector3 ex = parent.InverseTransformVector(wb.extents);
-            ex = new Vector3(Mathf.Abs(ex.x), Mathf.Abs(ex.y), Mathf.Abs(ex.z));
-            int upAxis = Largest(parent.InverseTransformDirection(Vector3.up));
+            if (!LocalBounds(parent, _lid, out Bounds lb)) lb = new Bounds(_lid.localPosition, Vector3.one * 0.05f);
+            Vector3 ex = lb.extents;
+            Vector3 upDir = parent.InverseTransformDirection(transform.TransformDirection(FrontLocal));
+            int upAxis = Largest(upDir);
+            float upS = Mathf.Sign(upDir[upAxis]);
             int a = (upAxis + 1) % 3, b = (upAxis + 2) % 3;
             int longAxis = ex[a] >= ex[b] ? a : b;
             int sideAxis = longAxis == a ? b : a;
             _openAxisLocal = Vector3.zero; _openAxisLocal[longAxis] = 1f;
-            _pivotLocal = centerLocal;
-            Vector3 side = Vector3.zero; side[sideAxis] = 1f;
-            float shift = ex[sideAxis] * 2f + sideGapM / Mathf.Max(0.0001f, parent.lossyScale[sideAxis]);
-            Vector3 flipped = _pivotLocal + Quaternion.AngleAxis(180f, _openAxisLocal) * (_closedPos - _pivotLocal);
-            _openPos = flipped + side * shift;
+            _pivotLocal = lb.center;
+            float w = ex[sideAxis], h = ex[upAxis], diag = Mathf.Sqrt(w * w + h * h);
+            float gap = sideGapM / Mathf.Max(0.0001f, parent.lossyScale[sideAxis]);
+            // Yükseklik: gövdeden tamamen çıksın ve dönerken alt ucu masaya değmesin.
+            float lift = Mathf.Max(2f * h, diag - h) + gap * 0.5f;
+            _liftLocal = Vector3.zero; _liftLocal[upAxis] = upS * lift;
+            // Yana kayma: dönerken en yakın köşesi bile kutunun kenarından dışarıda kalsın.
+            _slideLocal = Vector3.zero; _slideLocal[sideAxis] = w + diag + gap;
+        }
+
+        // Menteşeli kapak: kapağın uzun kenarı boyunca, menteşe noktasından geçen eksen; dönüş yönü kapağın önce yukarı kalkacağı taraf.
+        private void SetupHinged(Transform m1, Transform m2)
+        {
+            _hinged = true;
+            Transform parent = _lid.parent;
+            Vector3 up = parent.InverseTransformDirection(transform.TransformDirection(FrontLocal)).normalized;
+            Door(_lid, m1, up, out _hinge1, out _axis1, out _sign1);
+            _closedPos = _lid.localPosition; _closedRot = _lid.localRotation;
+            if (_lid2 != null && m2 != null)
+            {
+                Door(_lid2, m2, up, out _hinge2, out _axis2, out _sign2);
+                _closedPos2 = _lid2.localPosition; _closedRot2 = _lid2.localRotation;
+            }
+            else _lid2 = null;
+        }
+
+        private void Door(Transform door, Transform marker, Vector3 up, out Vector3 hinge, out Vector3 axis, out float sign)
+        {
+            Transform parent = door.parent;
+            hinge = parent.InverseTransformPoint(marker.position);
+            if (!LocalBounds(parent, door, out Bounds b)) b = new Bounds(door.localPosition, Vector3.one * 0.05f);
+            int ua = Largest(up), a = (ua + 1) % 3, c = (ua + 2) % 3;
+            int la = b.extents[a] >= b.extents[c] ? a : c;
+            axis = Vector3.zero; axis[la] = 1f;
+            Vector3 r = b.center - hinge;
+            sign = Vector3.Dot(Quaternion.AngleAxis(90f, axis) * r, up) >= 0f ? 1f : -1f;
         }
 
         private static int Largest(Vector3 v)
@@ -454,6 +555,7 @@ namespace AlmostOriginal.Products
                     p.SetCondition(ProductCondition.Saglam); // Kutudan sıfır çıktı.
                     if (IsEsim) p.SetCustomName(data.DisplayName + " (eSIM)");
                 }
+                LaptopLid.AttachIfLaptop(go);
                 go.SetActive(false);
                 return go;
             }
@@ -462,6 +564,7 @@ namespace AlmostOriginal.Products
             Debug.LogWarning("[Kutu] '" + contentProductKey + "' ürün verisi bulunamadı; kutudaki modelden basit eşya yapılıyor.", this);
             GameObject fallback = SpawnFromModels(_content, _contentRenderers, productName + (IsEsim ? " (eSIM)" : ""), 0.2f);
             fallback.transform.SetPositionAndRotation(position, rotation);
+            LaptopLid.AttachIfLaptop(fallback);
             return fallback;
         }
 
@@ -498,17 +601,29 @@ namespace AlmostOriginal.Products
             if ((_dir > 0 && _t >= 1f) || (_dir < 0 && _t <= 0f)) _dir = 0;
         }
 
-        // Kapak kendi merkezi etrafında dönerken yana kayar ve hafifçe havalanır (yay çizer).
+        private static float Phase(float s, float from, float to) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, s));
+
+        // 0-0.3 kalk, 0.3-0.6 yana kay, 0.6-0.85 ters dön, 0.85-1 in. Kapatırken aynı yol geriye.
         private void Apply()
         {
-            float s = Mathf.SmoothStep(0f, 1f, _t);
-            Transform parent = _lid.parent;
-            Quaternion rot = Quaternion.AngleAxis(180f * s, _openAxisLocal);
-            Vector3 upL = parent.InverseTransformDirection(transform.TransformDirection(FrontLocal)).normalized;
-            float lift = Mathf.Sin(s * Mathf.PI) * liftHeightM / Mathf.Max(0.0001f, parent.lossyScale.y);
-            Vector3 closedRotated = _pivotLocal + rot * (_closedPos - _pivotLocal);
-            Vector3 flipped = _pivotLocal + Quaternion.AngleAxis(180f, _openAxisLocal) * (_closedPos - _pivotLocal);
-            _lid.localPosition = closedRotated + (_openPos - flipped) * s + upL * lift;
+            float s = Mathf.Clamp01(_t);
+            if (_hinged)
+            {
+                float p = Mathf.SmoothStep(0f, 1f, s);
+                Quaternion r1 = Quaternion.AngleAxis(_sign1 * 180f * p, _axis1);
+                _lid.localPosition = _hinge1 + r1 * (_closedPos - _hinge1);
+                _lid.localRotation = r1 * _closedRot;
+                if (_lid2 != null)
+                {
+                    Quaternion r2 = Quaternion.AngleAxis(_sign2 * 180f * p, _axis2);
+                    _lid2.localPosition = _hinge2 + r2 * (_closedPos2 - _hinge2);
+                    _lid2.localRotation = r2 * _closedRot2;
+                }
+                return;
+            }
+            Quaternion rot = Quaternion.AngleAxis(180f * Phase(s, 0.6f, 0.85f), _openAxisLocal);
+            Vector3 offset = _liftLocal * (Phase(s, 0f, 0.3f) - Phase(s, 0.85f, 1f)) + _slideLocal * Phase(s, 0.3f, 0.6f);
+            _lid.localPosition = _pivotLocal + offset + rot * (_closedPos - _pivotLocal);
             _lid.localRotation = rot * _closedRot;
         }
     }

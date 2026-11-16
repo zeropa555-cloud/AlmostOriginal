@@ -19,7 +19,11 @@ namespace AlmostOriginal.EditorTools
         {
             ("Assets/_Project/Prefabs/Items/URN_telefon.prefab", "Assets/_Project/Models/Items/KayisiFon18Pro.fbx"),
             ("Assets/_Project/Prefabs/Items/URN_tablet.prefab", "Assets/_Project/Models/Items/KayisiTablaAir.fbx"),
-            ("Assets/_Project/Prefabs/Items/URN_akilli_saat.prefab", "Assets/_Project/Models/Items/KayisiSaat9.fbx"),
+            ("Assets/_Project/Prefabs/Items/URN_akilli_saat.prefab", "Assets/_Project/Models/Items/SamsaraNebulaSaat.fbx"),
+            ("Assets/_Project/Prefabs/ItemsProlog/URN_laptop.prefab", "Assets/_Project/Models/Items/KayisiDefterAir.fbx"),
+            ("Assets/_Project/Prefabs/Items/URN_kulaklik.prefab", "Assets/_Project/Models/Items/KayisiCekirdek.fbx"),
+            ("Assets/_Project/Prefabs/ItemsProlog/URN_konsol.prefab", "Assets/_Project/Models/Items/SoyoOyunDuragi5.fbx"),
+            ("Assets/_Project/Prefabs/ItemsProlog/URN_matkap.prefab", "Assets/_Project/Models/Items/BoskoProMatkap.fbx"),
         };
 
         static DesignedModelLinker()
@@ -56,11 +60,16 @@ namespace AlmostOriginal.EditorTools
                     Transform grey = root.transform.Find(GreyName);
                     if (grey == null)
                     {
-                        if (verbose) Debug.Log("[Model] " + root.name + " zaten tasarımlı, dokunulmadı.");
-                        continue;
+                        // Gri kutu yok: prefab'da başka bir tasarım modeli varsa (ör. eski eşleşme) onu yenisiyle değiştir.
+                        Transform old = FindModelChild(root.transform, out GameObject oldSource);
+                        if (old == null || oldSource == model)
+                        {
+                            if (verbose) Debug.Log("[Model] " + root.name + " zaten tasarımlı, dokunulmadı.");
+                            continue;
+                        }
+                        Object.DestroyImmediate(old.gameObject);
                     }
-
-                    Object.DestroyImmediate(grey.gameObject);
+                    else Object.DestroyImmediate(grey.gameObject);
                     var inst = (GameObject)PrefabUtility.InstantiatePrefab(model, root.transform);
                     inst.transform.localPosition = Vector3.zero;
                     inst.transform.localRotation = Quaternion.identity;
@@ -81,6 +90,21 @@ namespace AlmostOriginal.EditorTools
                     PrefabUtility.UnloadPrefabContents(root);
                 }
             }
+        }
+
+        // Kökün altında Models/Items'tan gelen model örneği (varsa) ve kaynağı.
+        private static Transform FindModelChild(Transform root, out GameObject source)
+        {
+            source = null;
+            for (int i = 0; i < root.childCount; i++)
+            {
+                Transform c = root.GetChild(i);
+                var src = PrefabUtility.GetCorrespondingObjectFromSource(c.gameObject);
+                if (src == null) continue;
+                string path = AssetDatabase.GetAssetPath(src);
+                if (path.StartsWith("Assets/_Project/Models/Items/") && path.EndsWith(".fbx")) { source = src; return c; }
+            }
+            return null;
         }
 
         // Bütün mesh'lerin kökün yerel uzayındaki sınırları.

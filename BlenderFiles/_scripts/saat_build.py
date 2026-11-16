@@ -308,9 +308,10 @@ def build_box(mk, root):
     fill_uv(bm, add_box(bm, (0, -0.0196, FLOOR + 0.004), (2*tx - 2*tw, 0.002, 0.008)), bsw(2))
     objs.append(new_obj('SM_Kutu_Tepsi', bm, [mk], root))
     # yastık (saatin kayışı içinden geçer)
-    cz = FLOOR + ZOFF + LZC
-    bm = bmesh.new(); fs = add_box(bm, (0, WATCH_Y, cz + 0.0005), (0.080, 2*(LA - LT) - 0.001, 2*(LB - LT) - 0.001))
-    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.009, segments=4, profile=0.5, affect='EDGES')
+    # yastık: kayış halkasının içini doldurur ama saatin altında biter (saat yastığa gömülmesin)
+    ztop = FLOOR + ZOFF - 0.0016; zbot = FLOOR + ZOFF + LZC - LB + LT/2 + 0.0004
+    bm = bmesh.new(); add_box(bm, (0, WATCH_Y, (ztop + zbot) / 2), (0.080, 2*(LA - LT) - 0.004, ztop - zbot))
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.007, segments=4, profile=0.5, affect='EDGES')
     fill_uv(bm, bm.faces, bsw(6))
     objs.append(new_obj('SM_Kutu_Yastik', bm, [mk], root))
     # şarj aleti (tek parça: aksesuar)

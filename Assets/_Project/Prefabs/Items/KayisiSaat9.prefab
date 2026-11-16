@@ -131,4 +131,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3c1ca021b25d81645be931fac3c05924, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AlmostOriginal.Interaction.Pickup
-  displayName: KayisiSaat9
+  displayName: "Kay\u0131s\u0131 Saat 9"

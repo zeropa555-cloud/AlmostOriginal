@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: MAT_Detay
+    second: {fileID: 2100000, guid: 9f0251248c104802ad9baf0a8f0ad924, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: MAT_Karton_TablaKutu
     second: {fileID: 2100000, guid: 2db678cc4613482ea57b793684db2953, type: 2}
   - first:

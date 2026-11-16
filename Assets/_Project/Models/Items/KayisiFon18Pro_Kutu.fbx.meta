@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: MAT_Detay
+    second: {fileID: 2100000, guid: 9f0251248c104802ad9baf0a8f0ad924, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: MAT_Karton_KayisiKutu
     second: {fileID: 2100000, guid: 28404a8893c94bc68bcd2b6098c2d249, type: 2}
   - first:

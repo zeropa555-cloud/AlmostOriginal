@@ -1117,7 +1117,7 @@ namespace AlmostOriginal.EditorTools
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(model);
                 instance.name = name;
                 AddFittedBoxCollider(instance);
-                if (isItem) MakePickup(instance, name);
+                if (isItem) MakePickup(instance, PrettyName(name));
                 else GameObjectUtility.SetStaticEditorFlags(instance, StaticEditorFlags.BatchingStatic);
 
                 PrefabUtility.SaveAsPrefabAsset(instance, prefabPath);
@@ -1141,6 +1141,15 @@ namespace AlmostOriginal.EditorTools
                 world.size.y / Mathf.Max(lossy.y, 0.0001f),
                 world.size.z / Mathf.Max(lossy.z, 0.0001f));
         }
+
+        // Dosya adı Türkçe karakter taşımaz; oyunda görünen ad buradan gelir (yoksa dosya adı).
+        private static readonly Dictionary<string, string> PrettyNames = new Dictionary<string, string>
+        {
+            { "KayisiCekirdek", "Kayısı Çekirdek" }, { "SoyoOyunDuragi5", "Soyo Oyun Durağı 5" },
+            { "BoskoProMatkap", "Bosko Pro 18V Matkap" }, { "BoskoProMatkap_Kutu", "Bosko Pro 18V Matkap Seti" },
+        };
+
+        private static string PrettyName(string file) => PrettyNames.TryGetValue(file, out string n) ? n : file;
 
         private static void MakePickup(GameObject go, string displayName)
         {
@@ -1214,18 +1223,18 @@ namespace AlmostOriginal.EditorTools
             if (guids.Length == 0) return;
 
             Transform group = EnsureGroup(groupName);
-            var placed = new HashSet<GameObject>();
-            foreach (Transform child in group)
-            {
-                GameObject source = PrefabUtility.GetCorrespondingObjectFromSource(child.gameObject);
-                if (source != null) placed.Add(source);
-            }
+            // Sahnenin herhangi bir yerinde (ör. ürün masasının içinde) zaten duran prefab tekrar eklenmez.
+            var placedPaths = new HashSet<string>();
+            foreach (GameObject root in group.gameObject.scene.GetRootGameObjects())
+                foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+                    if (PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject))
+                        placedPaths.Add(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(t.gameObject));
 
             int slot = group.childCount;
             foreach (string guid in guids)
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
-                if (prefab == null || placed.Contains(prefab)) continue;
+                if (prefab == null || placedPaths.Contains(AssetDatabase.GetAssetPath(prefab))) continue;
                 if (isItem && !IsDesigned(prefab)) continue; // Tasarımı (gerçek modeli) olmayan gri kutu ürün sahneye gelmez.
 
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, group);

@@ -37,6 +37,7 @@ namespace AlmostOriginal.Interaction
         private bool _dragging;
         private GameObject _ui;
         private Text _title, _hint;
+        private IInspectAction _action;
 
         public static bool IsOpen => _instance != null && _instance._phase != Phase.None;
 
@@ -89,7 +90,8 @@ namespace AlmostOriginal.Interaction
             _phase = Phase.Enter;
             _dragging = false;
             _title.text = item.DisplayName;
-            _hint.text = "Sürükle: çevir   ·   Tekerlek: yakınlaştır\n<size=16><color=#b0bec5>[Q] / [E] eline al</color></size>";
+            _action = item.GetComponent<IInspectAction>();
+            RefreshHint();
             _ui.SetActive(true);
         }
 
@@ -114,6 +116,13 @@ namespace AlmostOriginal.Interaction
                 _interactor.ResumeHolding();
             }
             _item = null;
+            _action = null;
+        }
+
+        private void RefreshHint()
+        {
+            string extra = _action != null ? "   ·   " + _action.InspectPrompt : "";
+            _hint.text = "Sürükle: çevir   ·   Tekerlek: yakınlaştır" + extra + "\n<size=16><color=#b0bec5>[Q] / [E] eline al</color></size>";
         }
 
         private void Update()
@@ -144,6 +153,7 @@ namespace AlmostOriginal.Interaction
 
             Keyboard k = Keyboard.current;
             if (k != null && (k.qKey.wasPressedThisFrame || k.eKey.wasPressedThisFrame || k.escapeKey.wasPressedThisFrame)) { Close(); return; }
+            if (k != null && _action != null && k.fKey.wasPressedThisFrame) { _action.InspectAction(); RefreshHint(); }
 
             Mouse m = Mouse.current;
             if (m != null)

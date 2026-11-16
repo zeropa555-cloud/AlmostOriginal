@@ -283,7 +283,7 @@ namespace AlmostOriginal.Products
             {
                 PutIn(); return;
             }
-            else if (_phase == Phase.Lid && _box.Lid.TryGetComponent(out Renderer lidR) && lidR.bounds.IntersectRay(ray))
+            else if (_phase == Phase.Lid && LidUnder(ray))
             {
                 _drag = Drag.Lid; _lidStartT = _box.LidT; return;
             }
@@ -310,7 +310,14 @@ namespace AlmostOriginal.Products
         private bool TrayUnder(Ray ray)
         {
             foreach (Renderer r in _box.GetComponentsInChildren<Renderer>())
-                if (r.transform != _box.Lid && r.bounds.IntersectRay(ray)) return true;
+                if (!_box.IsLidRenderer(r) && r.bounds.IntersectRay(ray)) return true;
+            return false;
+        }
+
+        private bool LidUnder(Ray ray)
+        {
+            foreach (Renderer r in _box.LidRenderers)
+                if (r.bounds.IntersectRay(ray)) return true;
             return false;
         }
 
@@ -384,7 +391,7 @@ namespace AlmostOriginal.Products
                 if (r != null) SetTint(r, canTake ? Color.Lerp(Color.white, glow, 0.5f) : Color.white);
             // Kapak: kapalıyken açmak için parlar; içinde ürün varken (açık) ürün parlasın, kapak değil.
             bool lidGlow = _phase == Phase.Lid && _drag != Drag.Lid && !_box.Animating && !canTake && !(_box.IsOpen && _box.Accepts(_interactor.Held));
-            if (_box.Lid.TryGetComponent(out Renderer lid))
+            foreach (Renderer lid in _box.LidRenderers)
                 SetTint(lid, lidGlow ? Color.Lerp(Color.white, glow, 0.6f) : Color.white);
         }
 
@@ -399,7 +406,7 @@ namespace AlmostOriginal.Products
         {
             foreach (Renderer s in _box.Seals) if (s != null) s.SetPropertyBlock(null);
             foreach (Renderer r in _box.ContentRenderers) if (r != null) r.SetPropertyBlock(null);
-            if (_box.Lid.TryGetComponent(out Renderer lid)) lid.SetPropertyBlock(null);
+            foreach (Renderer lid in _box.LidRenderers) lid.SetPropertyBlock(null);
         }
 
         // ---------------- Arayüz ----------------
