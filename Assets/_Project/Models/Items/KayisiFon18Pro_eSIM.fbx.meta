@@ -17,13 +17,13 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: MAT_Telefon_Ekran
-    second: {fileID: 2100000, guid: 958bab2fe21d455b9c7a9004962c3e81, type: 2}
+      name: MAT_Telefon_Cam
+    second: {fileID: 2100000, guid: 9a869cc0d72c4cbe9df6df794db0bd8c, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: MAT_Telefon_Cam
-    second: {fileID: 2100000, guid: 9a869cc0d72c4cbe9df6df794db0bd8c, type: 2}
+      name: MAT_Telefon_Ekran
+    second: {fileID: 2100000, guid: 958bab2fe21d455b9c7a9004962c3e81, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
