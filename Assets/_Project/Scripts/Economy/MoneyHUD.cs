@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · MoneyHUD.cs
+// Mekanik: Ekrandaki para göstergesi; cüzdan değişince güncellenir.
+// Neden:   Oyuncu her an ne kadar parası olduğunu görsün diye; her karede değil, sadece değişince
+//          yazılır.
+// ============================================================================
+
 using UnityEngine;
 using UnityEngine.UI;
 

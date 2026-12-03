@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · GameMenu.cs
+// Mekanik: Ana menü, duraklatma menüsü ve ayarlar: Yeni Oyun / Devam Et / Ayarlar / Çıkış; menü
+//          açıkken zaman durur.
+// Neden:   Prototipte bile oynanabilir bir giriş-çıkış akışı olsun diye.
+// ============================================================================
+
 using AlmostOriginal.Interaction;
 using AlmostOriginal.Player;
 using AlmostOriginal.Repair;

@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · SealPeel.cs
+// Mekanik: Mühür bandını gerçekten soyar: bant mesh'i dilimlere bölünür, sürükledikçe uçtan
+//          kıvrılarak kalkar, kopunca atılır.
+// Neden:   Basit bir animasyon yerine fiziksel hissettiren soyma; küçük ama akılda kalan bir detay.
+// ============================================================================
+
 using System.Collections.Generic;
 using UnityEngine;
 

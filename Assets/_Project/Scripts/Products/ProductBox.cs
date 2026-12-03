@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · ProductBox.cs
+// Mekanik: Ürün kutusu: mühür bantları ve açılır kapak; [F] ile kutu açma ekranını açar. Mühür bir
+//          kez yırtılınca geri gelmez.
+// Neden:   'Mühürlü kutu' değeri etkiler: açılmamış ürün daha değerli, açılmış kutu açık sayılır.
+// ============================================================================
+
 using System.Collections.Generic;
 using AlmostOriginal.Interaction;
 using UnityEngine;

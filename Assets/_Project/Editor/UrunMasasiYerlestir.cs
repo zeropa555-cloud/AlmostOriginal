@@ -1,3 +1,11 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · UrunMasasiYerlestir.cs
+// Mekanik: Bir kerelik düzenleme: ürün masasını atölyedeki boş alana koyar, tezgâhtaki kopyaları
+//          siler.
+// Neden:   Sahneyi elle temizlemek yerine tek seferlik güvenli bir düzenleme (Ctrl+Z ile geri
+//          alınır).
+// ============================================================================
+
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;

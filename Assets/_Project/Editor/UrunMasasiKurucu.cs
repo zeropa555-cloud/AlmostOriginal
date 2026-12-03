@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · UrunMasasiKurucu.cs
+// Mekanik: Editör aracı: büyük ürün masası prefabını kurar (masa + tüm kutular arka sırada + tüm
+//          ürünler ön sırada).
+// Neden:   Bütün ürünleri tek bakışta görmek ve test etmek için bir vitrin masası.
+// ============================================================================
+
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;

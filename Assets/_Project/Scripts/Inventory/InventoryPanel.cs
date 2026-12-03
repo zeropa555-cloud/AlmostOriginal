@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · InventoryPanel.cs
+// Mekanik: Tab ile açılan envanter: depodaki, atölyedeki ve eldeki ürünler, hâlleri ve tahmini
+//          değerleri.
+// Neden:   Elindeki malı ve değerini bir bakışta görüp ne satacağına karar vermek için.
+// ============================================================================
+
 using System.Collections.Generic;
 using System.Text;
 using AlmostOriginal.Economy;

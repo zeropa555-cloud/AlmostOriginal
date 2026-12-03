@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · GameSettings.cs
+// Mekanik: Oyuncu ayarları: fare hassasiyeti, ses, görüş açısı, tam ekran, grafik kalitesi
+//          (PlayerPrefs).
+// Neden:   Ayarlar tek yerden okunsun; araç kendi görüş açısını kullanıp inince geri versin diye.
+// ============================================================================
+
 using UnityEngine;
 
 namespace AlmostOriginal.Menu

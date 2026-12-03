@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · ForSaleTag.cs
+// Mekanik: Satıcıdaki ürünün fiyat etiketi: almadan önce ödeme; para yetmiyorsa alınamaz.
+// Neden:   Satın almayı genel etkileşim sistemine bağımlılık eklemeden 'kapı' olarak eklemek için.
+// ============================================================================
+
 using AlmostOriginal.Day;
 using AlmostOriginal.Interaction;
 using AlmostOriginal.Products;

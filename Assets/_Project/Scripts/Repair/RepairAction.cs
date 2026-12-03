@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · RepairAction.cs
+// Mekanik: Ürüne '[F] Tamir et' eylemini ekler: ürün bozuksa, tezgâhtaysa ve senin malınsa.
+// Neden:   Tamiri doğru yerde ve doğru üründe açmak; olmuyorsa nedenini söylemek için.
+// ============================================================================
+
 using AlmostOriginal.Economy;
 using AlmostOriginal.Interaction;
 using AlmostOriginal.Products;

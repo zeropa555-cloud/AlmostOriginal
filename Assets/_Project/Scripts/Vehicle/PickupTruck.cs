@@ -1,3 +1,11 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · PickupTruck.cs
+// Mekanik: Kamyonet: [E] ile bin, WASD sür, Boşluk fren; WheelCollider ile gerçek teker fiziği,
+//          kasada yük taşıma.
+// Neden:   Bit pazarından mal getirmek oyunun bir parçası; sürüşün eğlenceli ama devrilmeyen olması
+//          için denge ayarları.
+// ============================================================================
+
 using System.Collections.Generic;
 using AlmostOriginal.Interaction;
 using AlmostOriginal.Player;

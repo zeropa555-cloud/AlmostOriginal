@@ -1,3 +1,11 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · VendorStall.cs
+// Mekanik: Satıcı tezgâhı: gün başında her boş noktaya stoktan rastgele ürün koyar ve fiyat
+//          etiketler.
+// Neden:   Oyuncunun ucuz/bozuk mal bulup alabileceği bir kaynak; ileride bit pazarı satıcıları da
+//          bunu kullanacak.
+// ============================================================================
+
 using System.Collections.Generic;
 using AlmostOriginal.Products;
 using UnityEngine;

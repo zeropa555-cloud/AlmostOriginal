@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · DayStats.cs
+// Mekanik: Günün sayaçları: yapılan işler ve para girişi/çıkışı; gün geçince sıfırlanır.
+// Neden:   Gün sonu özetini sistemleri birbirine bağlamadan toplamak için (her sistem sadece Record
+//          çağırır).
+// ============================================================================
+
 using UnityEngine;
 
 namespace AlmostOriginal.Day

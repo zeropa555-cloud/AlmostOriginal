@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · PatchMinigame.cs
+// Mekanik: Kumaş/deri ürün tamiri: bölgeleri incele, yırtığı bul, kayan iğneyle yama at.
+// Neden:   Elektronik dışındaki ürünlerin farklı bir tamir hissi olsun diye.
+// ============================================================================
+
 using System.Collections.Generic;
 using AlmostOriginal.Day;
 using AlmostOriginal.Economy;

@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · WorkbenchSession.cs
+// Mekanik: Tezgâhta çalışırken ortak işler: oyuncuyu kilitle, imleci aç, kamerayı ürüne yaklaştır;
+//          bitince geri al.
+// Neden:   Tamir, söküm ve çakma mini oyunları aynı kamera/girdi kurulumunu tekrar yazmasın diye.
+// ============================================================================
+
 using AlmostOriginal.Interaction;
 using AlmostOriginal.Player;
 using UnityEngine;

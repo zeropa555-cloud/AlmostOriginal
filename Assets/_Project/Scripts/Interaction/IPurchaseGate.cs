@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · IPurchaseGate.cs
+// Mekanik: Arayüz: bir eşyayı almadan önce geçilmesi gereken kapı (ör. önce para öde).
+// Neden:   Pickup ekonomiyi bilmesin, bağımlılık tek yönlü kalsın diye.
+// ============================================================================
+
 namespace AlmostOriginal.Interaction
 {
     /// <summary>

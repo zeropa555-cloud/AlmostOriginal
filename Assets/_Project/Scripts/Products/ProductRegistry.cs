@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · ProductRegistry.cs
+// Mekanik: Sahnedeki tüm ürünlerin listesi; ürünler açılınca kendini ekler, kapanınca çıkarır.
+// Neden:   Envanter, müşteri ve gün sonu gibi sistemlerin ürünleri aramadan bulması için.
+// ============================================================================
+
 using System.Collections.Generic;
 
 namespace AlmostOriginal.Products

@@ -1,3 +1,11 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · Reputation.cs
+// Mekanik: Şüphe ve ün sistemi: sahte satınca şüphe artar, dürüst satış ün kazandırır; şüphe
+//          yükselince denetim olayı ve rapor.
+// Neden:   Sahtecilik oyununun risk-ödül dengesi: çok kazandıran sahte, yakalanma riskini de
+//          büyütür.
+// ============================================================================
+
 using System.Collections.Generic;
 using AlmostOriginal.Player;
 using AlmostOriginal.Products;

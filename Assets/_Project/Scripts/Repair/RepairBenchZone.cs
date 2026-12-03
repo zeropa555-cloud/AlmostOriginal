@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · RepairBenchZone.cs
+// Mekanik: Tamir tezgâhının üstü: bozuk ürün bu alandayken tamir açılır.
+// Neden:   Fizik tetikleyicisi olmadan konum kontrolüyle ucuz bir alan.
+// ============================================================================
+
 using System.Collections.Generic;
 using UnityEngine;
 

@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · FirstPersonController.cs
+// Mekanik: Birinci şahıs hareket: WASD, fare ile bakış, Shift koşma, Ctrl eğilme, Space zıplama.
+// Neden:   Tek sorumluluk: gövdeyi ve kamerayı hareket ettirmek; her karede tahsis yok.
+// ============================================================================
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 

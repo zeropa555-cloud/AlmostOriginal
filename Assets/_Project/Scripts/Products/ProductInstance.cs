@@ -1,3 +1,11 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · ProductInstance.cs
+// Mekanik: Sahnedeki tek ürün: hangi ürün olduğu, hâli (sağlam, bozuk, hurda, sahte) ve hasarı;
+//          başlangıç hâli mantıklı rastgelelikle seçilir.
+// Neden:   İkinci el ürünlerin çoğu bozuk, bazısı sağlam, nadiren sahte: oyuncunun her ürünü
+//          incelemesi gereksin diye.
+// ============================================================================
+
 using AlmostOriginal.Interaction;
 using UnityEngine;
 

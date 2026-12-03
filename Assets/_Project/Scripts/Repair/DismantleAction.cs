@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · DismantleAction.cs
+// Mekanik: Ürüne '[G] Sök' eylemini ekler (tezgâhtaysa ve senin malınsa).
+// Neden:   Söküm seçeneğini tamirle yan yana sunmak için.
+// ============================================================================
+
 using AlmostOriginal.Economy;
 using AlmostOriginal.Interaction;
 using AlmostOriginal.Products;

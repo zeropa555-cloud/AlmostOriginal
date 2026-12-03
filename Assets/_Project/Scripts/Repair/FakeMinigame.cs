@@ -1,3 +1,11 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · FakeMinigame.cs
+// Mekanik: Çakma üretim mini oyunu: hangi orijinalin çakması, isim (ör. 'Kaysı Fon 18 Pro'), ele
+//          veren 3 detay için malzeme ve hizalama.
+// Neden:   Oyunun ana fikri: orijinale ne kadar benzerse o kadar değerli ama o kadar riskli bir
+//          'neredeyse orijinal' ürün yapmak.
+// ============================================================================
+
 using System.Collections.Generic;
 using AlmostOriginal.Day;
 using AlmostOriginal.Economy;

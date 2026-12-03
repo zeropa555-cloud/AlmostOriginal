@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · ProductCatalogBuilder.cs
+// Mekanik: Editör aracı: Ürünler tablosundaki 18 ürünü ProductData dosyası ve geçici gri kutu
+//          prefabı olarak Unity'ye aktarır.
+// Neden:   Ürün listesi tasarım tablosunda kalsın, oyuna tek tıkla gelsin diye.
+// ============================================================================
+
 using System.IO;
 using System.Text;
 using AlmostOriginal.Interaction;

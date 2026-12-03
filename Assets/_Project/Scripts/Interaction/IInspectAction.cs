@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · IInspectAction.cs
+// Mekanik: Arayüz: inceleme ekranında [F] ile eşyaya özel eylem (ör. dizüstünün ekranını açmak).
+// Neden:   İnceleme ekranına eşya başına özel davranış eklemek için.
+// ============================================================================
+
 namespace AlmostOriginal.Interaction
 {
     /// <summary>

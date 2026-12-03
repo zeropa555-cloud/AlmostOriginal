@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · ProductData.cs
+// Mekanik: Bir ürün tipinin sabit bilgileri (ScriptableObject): ad, kategori, fiyat aralığı,
+//          parçalar, kumaş/deri mi.
+// Neden:   Ürünleri tablodan veri olarak üretmek; yeni ürün = yeni veri dosyası.
+// ============================================================================
+
 using System;
 using UnityEngine;
 

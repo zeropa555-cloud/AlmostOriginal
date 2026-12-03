@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · HeldItemOverlay.cs
+// Mekanik: Eldeki eşyayı ayrı bir 'overlay' kamerayla her şeyin önünde çizer.
+// Neden:   Eşya duvara ya da tezgâha girse bile görünür kalsın, ele çekme hesabı gerekmesin diye.
+// ============================================================================
+
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 

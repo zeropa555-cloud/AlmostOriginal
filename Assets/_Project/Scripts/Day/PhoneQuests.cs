@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · PhoneQuests.cs
+// Mekanik: Telefon ve öğretici görev zinciri: Dayı mesaj atar, her mesaj bir görev verir; görev
+//          yapılınca sıradaki gelir. [T] telefonu açar.
+// Neden:   Oyunu metin duvarı olmadan, hikâyenin içinden adım adım öğretmek için.
+// ============================================================================
+
 using System.Collections.Generic;
 using System.Text;
 using AlmostOriginal.Economy;

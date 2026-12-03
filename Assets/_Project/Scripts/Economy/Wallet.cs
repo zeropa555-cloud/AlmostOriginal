@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · Wallet.cs
+// Mekanik: Oyuncunun parası: sadece TrySpend / Add ile değişir, değişince olay yayınlanır.
+// Neden:   Paranın tek kapıdan geçmesi hataları önler; arayüz ve gün sayaçları olayı dinleyerek
+//          güncellenir.
+// ============================================================================
+
 using System;
 using UnityEngine;
 

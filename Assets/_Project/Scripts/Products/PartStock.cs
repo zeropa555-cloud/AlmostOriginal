@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · PartStock.cs
+// Mekanik: Parça stoğu: sökülen parçalar burada durur, tamirde kullanılır; orijinal ve sahte parça
+//          ayrı sayılır.
+// Neden:   Hurda ürünü sökmenin bir anlamı olsun: parçası başka ürünü tamir eder.
+// ============================================================================
+
 using System;
 using System.Collections.Generic;
 using UnityEngine;

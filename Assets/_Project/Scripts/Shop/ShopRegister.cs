@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · ShopRegister.cs
+// Mekanik: Kasa: vitrindeki ürünlerin fiyatını ayarlama noktası.
+// Neden:   Fiyatlandırmaya dükkânın içinden fiziksel bir giriş için.
+// ============================================================================
+
 using AlmostOriginal.Interaction;
 using UnityEngine;
 

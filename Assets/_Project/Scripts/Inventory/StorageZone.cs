@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · StorageZone.cs
+// Mekanik: Depo sayılan alan (ör. rafın içi); içinde duran ürün 'depoda' sayılır.
+// Neden:   Fizik tetikleyicisi olmadan, sadece konum kontrolüyle ucuz bir depo sistemi.
+// ============================================================================
+
 using System.Collections.Generic;
 using UnityEngine;
 

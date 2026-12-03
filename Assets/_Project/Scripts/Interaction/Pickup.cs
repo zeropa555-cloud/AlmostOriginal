@@ -1,3 +1,11 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · Pickup.cs
+// Mekanik: Elle alınıp taşınabilen eşya: taşırken fizik kapanır, eşya ayrı kamerayla en önde
+//          çizilir.
+// Neden:   Taşınan eşyanın titrememesi ve duvarlara girip kaybolmaması için (FPS oyunlarının
+//          yöntemi).
+// ============================================================================
+
 using UnityEngine;
 
 namespace AlmostOriginal.Interaction

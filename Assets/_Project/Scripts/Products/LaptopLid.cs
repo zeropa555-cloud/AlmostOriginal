@@ -1,3 +1,11 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · LaptopLid.cs
+// Mekanik: Dizüstünün ekranı: masada [F] ile menteşeden açılır/kapanır; menteşe yeri modelden
+//          bulunur.
+// Neden:   Ürünlerin canlı ve incelenebilir görünmesi için; her dizüstü modeline kendiliğinden
+//          eklenir.
+// ============================================================================
+
 using AlmostOriginal.Interaction;
 using UnityEngine;
 

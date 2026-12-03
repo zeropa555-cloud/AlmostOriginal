@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · IHeldUse.cs
+// Mekanik: Arayüz: elde eşya varken bakılan nesneye [F] ile yapılan iş (ör. ürünü kutusuna koymak).
+// Neden:   Normal F eylemleri el boşken çalışır; el doluyken çalışanları ayırmak için.
+// ============================================================================
+
 namespace AlmostOriginal.Interaction
 {
     /// <summary>

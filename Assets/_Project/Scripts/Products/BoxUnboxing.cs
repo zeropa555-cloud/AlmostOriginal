@@ -1,3 +1,11 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · BoxUnboxing.cs
+// Mekanik: Kutu açma ekranı: kutu fareyle çevrilir, mühürler sürüklenerek soyulur, kapak
+//          sürüklenerek açılır, içindekiler alınır.
+// Neden:   Kart paketi açar gibi tatmin edici bir an yaratmak; oyunun 'unboxing' hissini taşımak
+//          için.
+// ============================================================================
+
 using AlmostOriginal.Interaction;
 using AlmostOriginal.Player;
 using AlmostOriginal.Repair;

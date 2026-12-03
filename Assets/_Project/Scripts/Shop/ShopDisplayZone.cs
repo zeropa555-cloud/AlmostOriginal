@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · ShopDisplayZone.cs
+// Mekanik: Dükkân vitrini: içinde duran ürün satışta sayılır, müşteri sadece buradakine bakar.
+// Neden:   Depo ile satıştaki malı ayırmak için; konum kontrolüyle ucuz.
+// ============================================================================
+
 using System.Collections.Generic;
 using UnityEngine;
 

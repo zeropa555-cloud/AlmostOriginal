@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · RepairMinigame.cs
+// Mekanik: Tamir mini oyunu: ölçü aletiyle arızalı parçayı bul, dıştan içe sök, yenisini al, ters
+//          sırayla geri tak.
+// Neden:   Tamiri bir tuşa basmak değil, mantıklı bir sıra olarak oynatmak için.
+// ============================================================================
+
 using System.Collections;
 using System.Collections.Generic;
 using AlmostOriginal.Day;

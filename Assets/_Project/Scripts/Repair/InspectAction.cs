@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · InspectAction.cs
+// Mekanik: Ürüne '[F] Yokla' eylemini ekler: satıcıda bir kez, kendi malında kesin sonuç alınana
+//          kadar.
+// Neden:   Satın almadan önce sınırlı bilgiyle karar verme gerilimi için.
+// ============================================================================
+
 using AlmostOriginal.Interaction;
 using AlmostOriginal.Products;
 using UnityEngine;

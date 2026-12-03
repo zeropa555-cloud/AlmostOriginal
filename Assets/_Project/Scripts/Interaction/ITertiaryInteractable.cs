@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · ITertiaryInteractable.cs
+// Mekanik: Arayüz: [G] ile yapılan üçüncü eylem (ör. 'Sök').
+// Neden:   Bozuk üründe hem tamir hem söküm seçeneği sunabilmek için.
+// ============================================================================
+
 namespace AlmostOriginal.Interaction
 {
     /// <summary>

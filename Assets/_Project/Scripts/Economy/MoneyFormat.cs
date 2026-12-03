@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · MoneyFormat.cs
+// Mekanik: Para miktarını ekranda tek biçimde yazar.
+// Neden:   Tüm arayüzde aynı para gösterimi için.
+// ============================================================================
+
 using System.Globalization;
 
 namespace AlmostOriginal.Economy

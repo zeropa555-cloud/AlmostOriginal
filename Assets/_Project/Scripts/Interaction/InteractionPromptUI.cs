@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · InteractionPromptUI.cs
+// Mekanik: Etkileşim yazısı kutusu (E/F/G seçenekleri).
+// Neden:   Uzun yazıların (satın alma + yoklama yüzdeleri) kesilmeden görünmesi için.
+// ============================================================================
+
 using UnityEngine;
 using UnityEngine.UI;
 

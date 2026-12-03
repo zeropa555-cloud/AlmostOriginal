@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · ShopShutter.cs
+// Mekanik: Kapıdaki kepenk düğmesi: günü bitirir.
+// Neden:   Oyuncunun günü kendi bitirebilmesi için; saati beklemek zorunda kalmasın.
+// ============================================================================
+
 using AlmostOriginal.Interaction;
 using UnityEngine;
 

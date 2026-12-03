@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · PlacementController.cs
+// Mekanik: Yerleştirme: baktığın düz yüzeyde yarı saydam 'hayalet' gösterir; E ile dik ve düzgün
+//          yerleştirir, R ile döndürür.
+// Neden:   Vitrin ve rafları düzenli dizebilmek; eşyayı fırlatmak yerine kontrollü koymak için.
+// ============================================================================
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;

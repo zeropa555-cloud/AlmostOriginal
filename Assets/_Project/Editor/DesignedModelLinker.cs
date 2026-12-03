@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · DesignedModelLinker.cs
+// Mekanik: Editör aracı: tasarlanan 3D modelleri ürün prefablarındaki gri kutuların yerine koyar,
+//          collider'ı modelin gerçek boyuna göre kurar.
+// Neden:   Modelciler model teslim ettikçe prefabları elle güncellemek zorunda kalmamak için.
+// ============================================================================
+
 using UnityEditor;
 using UnityEngine;
 

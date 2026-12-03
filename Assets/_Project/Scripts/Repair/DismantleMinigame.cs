@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · DismantleMinigame.cs
+// Mekanik: Söküm mini oyunu: hurda ya da sahte ürünü dıştan içe parçalarına ayır; her parçada kayan
+//          iğneyi yeşilde durdur, ıskalarsan parça kırılır.
+// Neden:   Hurdadan parça kazanmayı beceri gerektiren bir ana dönüştürmek için.
+// ============================================================================
+
 using System.Collections.Generic;
 using AlmostOriginal.Day;
 using AlmostOriginal.Interaction;

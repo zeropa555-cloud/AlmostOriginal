@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · MarketComputer.cs
+// Mekanik: Atölyedeki bilgisayar: online ilan ekranını açar, gelen teklif sayısını gösterir.
+// Neden:   İlanlara dünyanın içinden, fiziksel bir nesneyle erişmek için.
+// ============================================================================
+
 using AlmostOriginal.Interaction;
 using UnityEngine;
 

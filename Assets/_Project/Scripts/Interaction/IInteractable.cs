@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · IInteractable.cs
+// Mekanik: Arayüz: oyuncunun bakıp [E] ile etkileşebileceği her şey (eşya, kapı, tezgâh, müşteri).
+// Neden:   Sistemleri birbirine bağlamadan ortak bir etkileşim dili kurmak için.
+// ============================================================================
+
 namespace AlmostOriginal.Interaction
 {
     /// <summary>

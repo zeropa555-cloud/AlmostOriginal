@@ -1,3 +1,11 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · DayCycle.cs
+// Mekanik: Gün döngüsü: saat 09:00'dan gece 02:00'ye akar (~12 dk), güneş batar; kepenkle ya da
+//          saat dolunca gün biter, gün sonu özeti (gelir, gider, net) gösterilir.
+// Neden:   Simülasyonun ritmini kurmak: her gün al → tamir et / çakma yap → sat döngüsü bir kez
+//          döner ve oyuncu sonucunu görür.
+// ============================================================================
+
 using AlmostOriginal.Economy;
 using AlmostOriginal.Player;
 using AlmostOriginal.Repair;

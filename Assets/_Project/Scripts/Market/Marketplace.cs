@@ -1,3 +1,11 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · Marketplace.cs
+// Mekanik: Online ilan ve pazarlık: ürünü fiyatıyla ilana koy, alıcı teklif atar; kabul / karşı
+//          teklif / reddet. Farklı alıcı tipleri.
+// Neden:   Ürünü satmanın bir yolu olarak pazarlık kararı eklemek; alıcı tipleri her teklifi farklı
+//          kılar.
+// ============================================================================
+
 using System.Collections.Generic;
 using System.Text;
 using AlmostOriginal.Day;

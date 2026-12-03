@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · ISecondaryInteractable.cs
+// Mekanik: Arayüz: [F] ile yapılan ikinci eylem (ör. 'Tamir et').
+// Neden:   Aynı nesnede birden fazla eylem olabilsin ve yazıları yan yana görünsün diye.
+// ============================================================================
+
 namespace AlmostOriginal.Interaction
 {
     /// <summary>

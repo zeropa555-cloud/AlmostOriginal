@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · FakeProductionStation.cs
+// Mekanik: Çakma üretim noktası (tezgâhın alet panosu): [E] ile çakma üretim ekranını açar.
+// Neden:   Çakma üretimine atölyenin içinde fiziksel bir giriş noktası vermek için.
+// ============================================================================
+
 using AlmostOriginal.Interaction;
 using UnityEngine;
 

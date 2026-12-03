@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · ProtoUi.cs
+// Mekanik: Prototip arayüzleri için ortak gri kutu parçalar (panel, yazı, düğme).
+// Neden:   Mekanikleri önce gri kutuyla test etmek; gerçek arayüz playtest sonrası gelecek.
+// ============================================================================
+
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;

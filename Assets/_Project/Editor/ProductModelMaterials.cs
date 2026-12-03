@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · ProductModelMaterials.cs
+// Mekanik: İçe aktarma kuralı: Models/Items'taki modelin malzemesine aynı adlı dokuyu otomatik
+//          bağlar (URP Lit).
+// Neden:   Model ve dokuyu her seferinde elle eşleştirmemek için.
+// ============================================================================
+
 using System.IO;
 using UnityEditor;
 using UnityEngine;

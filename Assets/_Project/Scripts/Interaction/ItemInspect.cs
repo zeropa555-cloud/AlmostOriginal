@@ -1,3 +1,11 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · ItemInspect.cs
+// Mekanik: İnceleme ekranı: eldeki eşya [Q] ile ekranın ortasına gelir, sürükleyerek çevrilir,
+//          tekerlekle yakınlaşır.
+// Neden:   Sahte/orijinal ayrımı detaylara bakmayı gerektiriyor; oyuncunun ürünü her açıdan
+//          inceleyebilmesi için.
+// ============================================================================
+
 using AlmostOriginal.Player;
 using AlmostOriginal.Repair;
 using UnityEngine;

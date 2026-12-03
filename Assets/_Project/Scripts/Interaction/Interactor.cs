@@ -1,3 +1,11 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · Interactor.cs
+// Mekanik: Kameranın baktığı yere ışın atar; etkileşilebilir nesnede E/F/G eylemlerinin yazısını
+//          gösterir ve çalıştırır; eldeki eşyayı tutar.
+// Neden:   Tüm etkileşimler tek yerden: yeni bir eylem eklemek için sadece arayüzü (interface)
+//          uygulayan bir component yeterli.
+// ============================================================================
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 

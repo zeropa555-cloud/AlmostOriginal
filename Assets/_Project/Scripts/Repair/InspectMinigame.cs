@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · InspectMinigame.cs
+// Mekanik: Ürün yoklama: orijinal mi sahte mi? Ele veren 3 detay incelenir, her biri 'normal' ya da
+//          'tuhaf'; karar oyuncunun.
+// Neden:   Satın alırken kandırılma riskini oyuncunun gözlem becerisine bağlamak için.
+// ============================================================================
+
 using System.Collections.Generic;
 using AlmostOriginal.Day;
 using AlmostOriginal.Economy;

@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · SceneBuilder.cs
+// Mekanik: Editör aracı (Almost Original > Sahneyi Kur - Güncelle): atölye sahnesini kurar ve yeni
+//          içerikleri ekler; sadece eksik olanı ekler.
+// Neden:   Takımda herkes aynı sahneyle çalışsın ve elle yapılan düzenlemeler korunsun diye.
+// ============================================================================
+
 using System.Collections.Generic;
 using System.IO;
 using System.Text;

@@ -1,3 +1,10 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · ShopFront.cs
+// Mekanik: Dükkân satışı: vitrine konan ürünleri gelen müşteriler alır; kasada fiyat ayarlanır,
+//          fiyat müşterinin gözündeki değere göre kabul edilir.
+// Neden:   Online ilana alternatif ikinci bir satış yolu: daha hızlı ama fiyat kontrolü farklı.
+// ============================================================================
+
 using System.Collections.Generic;
 using AlmostOriginal.Day;
 using AlmostOriginal.Economy;

@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · PartGuide.cs
+// Mekanik: Parça açıklamaları: parçanın ne işe yaradığı ve bozulunca ne olduğu.
+// Neden:   Tamir mini oyununda oyuncunun neden o parçayı değiştirdiğini anlaması için.
+// ============================================================================
+
 using System.Collections.Generic;
 
 namespace AlmostOriginal.Products

@@ -1,3 +1,9 @@
+// ============================================================================
+// Almost Original: Fake & Flip Simulator · TruckNavArrow.cs
+// Mekanik: Kamyonet yön oku: bit pazarına giden yönü, kasada ürün varsa atölyeyi gösterir.
+// Neden:   Açık haritada kaybolmadan hedefe gidebilmek için.
+// ============================================================================
+
 using AlmostOriginal.Economy;
 using UnityEngine;
 
